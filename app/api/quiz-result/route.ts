@@ -33,7 +33,8 @@ export async function POST(req: Request) {
       email,
       name,
       groups: [process.env.MAILERLITE_GROUP_ID || "", QUIZ_PATH_GROUPS[top.roleOption] || ""],
-      fields: { quiz_result: top.label, ...(stage ? { stage } : {}) },
+      // quiz_slug is the link-safe twin of quiz_result, so an email can link to /quiz?path={$quiz_slug}.
+      fields: { quiz_result: top.label, quiz_slug: top.slug, ...(stage ? { stage } : {}) },
     });
 
     // Our own timestamp for the follow-up cron. Never blocks the result.
