@@ -10,7 +10,7 @@ import {
   SITE,
   GENERATED_AT,
   formatUpdated,
-  snapshotAgeDays,
+
   remoteCount,
   companyCount,
 } from "@/lib/open-roles";
@@ -18,14 +18,14 @@ import {
 const URL = `${SITE}/jobs`;
 
 export const metadata: Metadata = {
-  title: "Open non-clinical roles for SLPs | SLP Transitions",
+  title: "Non-clinical job listings for SLPs | SLP Transitions",
   description:
-    "Currently-open roles at companies that hire speech-language pathologists into non-clinical work — customer success, clinical informatics, instructional design, utilization review and more. Updated weekly.",
+    "Explore non-clinical job listings for speech-language pathologists by career path, location and remote status. Check the scan date and confirm availability with each employer.",
   alternates: { canonical: URL },
   openGraph: {
-    title: "Open non-clinical roles for SLPs",
+    title: "Non-clinical job listings for SLPs",
     description:
-      "Openings this week at companies that hire speech-language pathologists into non-clinical work, grouped by career path.",
+      "Browse non-clinical job listings for SLPs by career path.",
     url: URL,
     type: "website",
   },
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 export default function JobsPage() {
   const remote = remoteCount();
   const updated = formatUpdated();
-  const stale = snapshotAgeDays() > 10;
+
 
   const counts: Record<string, number> = {};
   for (const r of ROLES) counts[r.path] = (counts[r.path] || 0) + 1;
@@ -50,7 +50,7 @@ export default function JobsPage() {
       <JsonLd
         data={collectionLd({
           url: URL,
-          name: "Open non-clinical roles for SLPs",
+          name: "Non-clinical job listings for SLPs",
           description: `${ROLES.length} openings at ${companyCount()} companies that hire speech-language pathologists into non-clinical work, grouped by ${PATH_LIST.length} career paths.`,
           modified: GENERATED_AT,
           // The hub points at the path pages rather than the individual
@@ -62,11 +62,9 @@ export default function JobsPage() {
         })}
       />
 
-      <h1 style={S.h1}>Open roles <em>worth a look</em></h1>
+      <h1 style={S.h1}>Non-clinical jobs <em>for SLPs</em></h1>
       <p style={{ ...S.p, marginBottom: 8 }}>
-        {ROLES.length} openings pulled this week from the job boards of companies that
-        hire former SLPs, {remote} of them remote. Grouped by the same career paths
-        the quiz uses.
+        On {updated}, we found {ROLES.length} listings across {companyCount()} companies. Our scan flagged {remote} as remote. Check the original posting for availability and location restrictions.
       </p>
 
       {/* The nav sends "Jobs & companies" here, so the list is the other half of
@@ -82,41 +80,26 @@ export default function JobsPage() {
       >
         <div>
           <div style={{ fontSize: 20, fontWeight: 400, fontFamily: "'Fraunces', Georgia, serif", lineHeight: 1.25 }}>
-            Here are {COMPANY_COUNT} companies that hire former SLPs
+            Explore {COMPANY_COUNT} companies
           </div>
           <div style={{ fontSize: 14, color: "var(--muted)", marginTop: 4, lineHeight: 1.55 }}>
             Health-tech and ed-tech companies that value clinical skills. The list to work from between postings.
           </div>
         </div>
-        <span style={{ fontSize: 15, fontWeight: 700, color: "var(--accent)", whiteSpace: "nowrap" }}>Get the list &rarr;</span>
+        <span style={{ fontSize: 15, fontWeight: 700, color: "var(--accent)", whiteSpace: "nowrap" }}>Email me the list &rarr;</span>
       </a>
       {/* A plain, quotable statement of what the week's data shows. Nobody else
           publishes these numbers for this audience, and it gives both readers
           and answer engines something to take away from a page of links. */}
       {biggest && (
         <p style={{ ...S.p, marginBottom: 8 }}>
-          This week: {counts[biggest.slug]} of the {ROLES.length} openings are{" "}
+          In this scan, {counts[biggest.slug]} of the {ROLES.length} openings are{" "}
           <a href={`/jobs/${biggest.slug}`} style={{ color: "var(--accent)" }}>
             {biggest.label}
           </a>{" "}
-          roles, the largest category, and {remote} can be done from home. They sit
-          across {companyCount()} companies.
+          roles. Use the filters below to narrow the list.
         </p>
       )}
-
-      <p style={{ ...S.p, fontSize: 13, color: "var(--muted)", marginBottom: 26 }}>
-        Updated {updated}. Postings close without warning, so if a link is dead the
-        role is gone &mdash; check the company&rsquo;s careers page for what replaced it.
-        {stale && (
-          <>
-            {" "}
-            <strong style={{ color: "var(--warn)" }}>
-              This snapshot is more than a week overdue for a refresh, so expect more
-              dead links than usual.
-            </strong>
-          </>
-        )}
-      </p>
 
       <OpenRoles roles={ROLES} paths={PATH_LIST} />
 
@@ -157,7 +140,7 @@ export default function JobsPage() {
         </p>
 
         <p style={{ fontSize: 12, color: "var(--light)", lineHeight: 1.6 }}>
-          How this list is built: every Monday we read the public job boards of the
+          How this list is built: we scan the public job boards of the
           companies in our directory, keep the roles a former SLP could realistically
           land, and drop anything requiring a licence you don&rsquo;t hold. Nobody pays
           to appear here.
