@@ -23,8 +23,12 @@ interface Snapshot {
 
 const snap = snapshot as Snapshot;
 
-export const ROLES: Role[] = snap.roles;
-export const PATH_LIST = snap.paths;
+export const ROLES: Role[] = snap.roles.map(role =>
+  role.path === "customer-success" && /\baccount (manager|executive)\b/i.test(role.title)
+    ? { ...role, path: "sales-bd" }
+    : role
+);
+export const PATH_LIST = snap.paths.map(p => p.slug === "sales-bd" ? { ...p, label: "Sales / Account Management" } : p);
 export const GENERATED = snap.generated;
 export const SCANNED = snap.scanned;
 
