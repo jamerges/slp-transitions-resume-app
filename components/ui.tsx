@@ -142,8 +142,9 @@ const NAV = [
   // carries the companies banner.
   { label: "Career Quiz", href: "/quiz" },
   { label: "Course", href: "/course" },
-  { label: "Jobs & companies", href: "/jobs" },
-  { label: "Blog", href: `${SITE}/blog/` },
+  { label: "Jobs", href: "/jobs" },
+  { label: "Career tools", href: "/start" },
+  { label: "Blog", href: `${SITE}/blog/`, wide: true },
   // `wide` items drop out of the header on a phone and appear in the footer
   // instead, so the four that matter fit on one row (see .slp-nav in globals.css).
   { label: "About", href: `${SITE}/about/`, wide: true },

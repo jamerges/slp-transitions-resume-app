@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { track } from "@/lib/analytics";
 import { S } from "./ui";
 
 import type { Role } from "@/lib/open-roles";
@@ -262,10 +263,16 @@ export default function OpenRoles({
                 </span>
               </a>
             </h2>
+            <p style={{fontSize:14,lineHeight:1.6,margin:"0 0 12px"}}>
+              {p.slug === "customer-success" && "Look for customer onboarding and training. Check whether the role also requires owning renewals. "}
+              {p.slug === "sales-bd" && "Check the sales quota, base pay and travel expectations. "}
+              Copy a posting, then <a href="/?from=jobs" style={{color:"var(--accent)", fontWeight:600}}
+                onClick={() => track("select_content", {content_type:"job_to_preview",item_id:p.slug})}>check your résumé against it for free</a>.
+            </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {grouped[p.slug].map((r) => (
-                <a
-                  key={r.url}
+                <a key={r.url}
+                  onClick={() => track("select_content", { content_type: "employer_listing", item_id: p.slug })}
                   href={r.url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -284,6 +291,7 @@ export default function OpenRoles({
                 >
                   <span style={{ fontWeight: 600, fontSize: 14.5 }}>{r.company}</span>
                   <span style={{ fontSize: 14.5, flexGrow: 1, minWidth: 0 }}>{r.title}</span>
+                  {/\b(senior|sr|director|enterprise|principal|lead)\b/i.test(r.title) && <span style={{fontSize:12}}>Check required experience</span>}
                   {r.location && (
                     <span style={{ fontSize: 12.5, color: "var(--muted)" }}>{r.location}</span>
                   )}

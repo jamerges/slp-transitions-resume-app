@@ -223,7 +223,11 @@ export default function CareerQuiz({
   const q = QUESTIONS[idx];
   const selected = answers[q?.id] || [];
 
-  const finish = (final: QuizAnswers) => setPending(scoreQuiz(final));
+  const finish = (final: QuizAnswers) => {
+    const match = scoreQuiz(final);
+    setPending(match);
+    track("select_content", { content_type: "quiz_match_preview", item_id: match.top.slug });
+  };
 
   const choose = (label: string) => {
     if (q.multi) {
@@ -277,21 +281,21 @@ export default function CareerQuiz({
     }
   };
 
-  // Result is ready but held behind name + email. This is the list-building
-  // step — without it the quiz gives away its value and builds no audience.
   if (pending && !result) {
     return (
       <div style={S.wrap}>
         <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <span style={S.tag}>Answers in</span>
-          <h2 style={{ ...S.h2, marginTop: 14 }}>Your result is ready.</h2>
+          <span style={S.tag}>Your strongest match</span>
+          <h2 style={{ ...S.h2, marginTop: 14 }}>{pending.top.label}</h2>
+          <p style={{ ...S.p, textAlign: "left" }}><strong>Try this first. </strong>{pending.top.firstMove}</p>
+          <p style={{ ...S.p, textAlign: "left" }}>Check the posted base pay and location requirements against your own minimums before applying.</p>
           <p style={{ ...S.p, maxWidth: 470, margin: "0 auto 4px" }}>
-            Tell us where to send it and we'll show it to you here. You'll also get our list of
+            Enter your email to see your free pay range and timeline here and get your result and our list of
             <strong> {companyCount ? `${companyCount} ` : ""}health and ed-tech companies</strong> that value clinical skills.
           </p>
         </div>
         <Card>
-          <label htmlFor="quiz-gate-name" style={S.label}>First name</label>
+          <label htmlFor="quiz-gate-name" style={S.label}>First name (optional)</label>
           <input
             data-clarity-mask="true"
             id="quiz-gate-name"
@@ -335,7 +339,7 @@ export default function CareerQuiz({
             disabled={sending}
             onClick={revealResult}
           >
-            {sending ? "Sending…" : "Show me my result →"}
+            {sending ? "Sending…" : "Send my free result →"}
           </button>
         </Card>
       </div>
@@ -751,7 +755,7 @@ export default function CareerQuiz({
       {showIntro && idx === 0 && (
         <div style={{ textAlign: "center", marginBottom: 26 }}>
           <h1 style={{ ...S.h1, fontSize: "clamp(29px, 5.6vw, 40px)", marginBottom: 8 }}>Which direction <em>actually fits you?</em></h1>
-          <p style={{ ...S.p, margin: 0 }}>Nine questions, about two minutes.</p>
+          <p style={{ ...S.p, margin: 0 }}>Nine questions, about two minutes. See your top match here. Enter your email for the full free result.</p>
         </div>
       )}
       <div style={{ marginBottom: 26 }} role="progressbar" aria-valuemin={1} aria-valuemax={QUESTIONS.length} aria-valuenow={idx + 1} aria-label={`Question ${idx + 1} of ${QUESTIONS.length}`}>

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { wasOf } from "@/lib/pricing";
+
 import { PageShell, S, Card } from "./ui";
 import { track } from "@/lib/analytics";
 import StageMap from "./StageMap";
@@ -25,6 +25,7 @@ const FREE = [
 ];
 
 export default function StartHere() {
+  const [topic, setTopic] = useState("");
   const [stage, setStage] = useState<StageKey | null>(null);
   // offerForStage returns "map" for stages 1-3, meaning "don't pitch". Here the
   // page already leads with the map, so the product to surface first is Ground.
@@ -57,7 +58,7 @@ export default function StartHere() {
             <div style={{ fontSize: lead ? 15 : 14, marginTop: 4 }}>{p.answers}</div>
             <div style={{ fontSize: 13.5, color: "var(--muted)", lineHeight: 1.55, marginTop: 4 }}>{p.detail}</div>
             <span style={{ display: "inline-block", marginTop: lead ? 14 : 10, padding: lead ? "11px 18px" : "8px 14px", borderRadius: 999, background: "var(--accent)", color: "#fff", fontSize: lead ? 15 : 13.5, fontWeight: 600 }}>
-              {p.button ? <>{p.button}&nbsp;&rarr;</> : <>{p.cta.via} &middot; ${p.price}{wasOf(k) && <s style={{ opacity: 0.7, fontWeight: 400, marginLeft: 6 }}>${wasOf(k)}</s>}&nbsp;&rarr;</>}
+              {p.button || p.cta.via}&nbsp;&rarr;
             </span>
           </div>
           {p.thumb && <img src={p.thumb} width={lead ? 60 : 44} height={lead ? 78 : 57} alt="" style={{ width: lead ? 60 : 44, height: lead ? 78 : 57, objectFit: "cover", objectPosition: "top", borderRadius: 3, border: "1px solid var(--border)", flexShrink: 0 }} />}
@@ -72,7 +73,7 @@ export default function StartHere() {
         <div style={{ textAlign: "center", marginTop: 10 }}>
           <h1 style={{ ...S.h1, fontSize: "clamp(32px, 6vw, 44px)", margin: "0 0 10px", lineHeight: 1.1 }}>Where <em>are you?</em></h1>
           <p style={{ ...S.p, fontSize: 17, maxWidth: 480, margin: "0 auto 22px" }}>
-            Everyone who leaves goes through the same five stages. Pick the one that sounds like this week and see your next move. Health-tech and ed-tech companies need people who have done the clinical work, and that is the part you already have.
+            You can explore other careers without deciding to leave speech therapy. Pick what sounds most like you today, or compare the tools below.
           </p>
         </div>
 
@@ -146,6 +147,15 @@ export default function StartHere() {
         <p style={{ fontSize: 13, color: "var(--light)", textAlign: "center", margin: "6px 0 34px", lineHeight: 1.6 }}>
           Every price is one payment. Thirty-day refund on all of them, by replying to one email.
         </p>
+        <Card>
+          <h2 style={S.h2}>Which $18 webinar would you join?</h2>
+          <p style={S.p}>Help James choose a short live session for SLPs. Pick one topic to signal interest. This is a poll only. No payment or registration.</p>
+          {["Finding part-time work beyond therapy", "Moving from AAC to clinical training", "Rewriting a résumé for customer success"].map((title,i) =>
+            <button type="button" key={title} disabled={!!topic} aria-pressed={topic===title}
+              onClick={() => {setTopic(title);track("select_content",{content_type:"webinar_interest",item_id:["part_time","aac_training","resume_cs"][i],placement:"start"});}}
+              style={{width:"100%",padding:14,marginBottom:8,textAlign:"left",font:"inherit",fontSize:15,background:topic===title?"var(--accent)":"var(--card)",color:topic===title?"white":"var(--accent)",border:"1px solid var(--border)",borderRadius:10,cursor:topic?"default":"pointer"}}>{title}</button>)}
+          <p role="status" style={{...S.p, fontSize:14}}>{topic ? "Thanks for choosing a topic. " : ""}<a style={{color:"var(--accent)"}} href="https://slptransitions.com/contact-us/">Send James a question</a> for a future session.</p>
+        </Card>
       </div>
     </PageShell>
   );

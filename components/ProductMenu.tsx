@@ -25,21 +25,21 @@ export const PRODUCTS: Record<ProductKey, { name: string; price: number; answers
     thumb: "/marketing/workbook-cover.png",
     cta: { direct: "Start here", via: "Start here" },
     button: "Start free",
-    detail: "Twenty free minutes: know the number your next job has to clear, and whether it's your workplace, the work, or the season that's wrong. Then the first month in one kit: your reasons in writing, the people who already made the move, and the r\u00e9sum\u00e9 pass, with the workbook.",
+    detail: `Start with the free first module. The optional $${GROUND_PRICE} kit includes 12 lessons, a workbook, outreach templates and guided résumé exercises. Choose the Suite for a job-specific rewrite.`,
   },
   report: {
     name: "Pivot Report",
     price: priceOf("report"),
     answers: "Ready to pick a path?",
-    cta: { direct: "Get the report", via: "Take the quiz" },
-    detail: "Three paths that fit your quiz answers, the first job title in each and your first 30 days. It opens the moment you pay. Add your résumé later and we rebuild it free.",
+    cta: { direct: "Get the report", via: "Take the free quiz" },
+    detail: `Get your top match free. The optional $${priceOf("report")} report compares three paths, suggests a first job title for each and maps out your next 30 days.`,
   },
   suite: {
     name: "Career Pivot Suite",
     price: priceOf("suite"),
     answers: "Ready to start applying?",
-    cta: { direct: "Try it free", via: "Try it free" },
-    detail: "Paste one job posting. Get every bullet, the cover letter, your LinkedIn and the interview answers rewritten for it.",
+    cta: { direct: "Preview 3 bullets free", via: "Preview 3 bullets free" },
+    detail: `Compare your résumé with a job posting for free. Get the full rewrite, cover letter, LinkedIn copy and interview prep for $${priceOf("suite")} once.`,
   },
 };
 
@@ -71,7 +71,7 @@ export default function ProductMenu({
               <div style={{ fontSize: 13.5, color: "var(--text)", marginTop: 3 }}>{p.answers}</div>
               <div style={{ fontSize: 12.5, color: "var(--muted)", lineHeight: 1.55, marginTop: 3 }}>{p.detail}{!p.button && wasOf(k) && <> <b style={{ color: "var(--accent)" }}>${p.price} {SALE.note}.</b></>}</div>
               <span style={{ display: "inline-block", marginTop: 10, padding: "8px 14px", borderRadius: 999, fontSize: 13.5, fontWeight: 600, ...(quiet ? { border: "1.5px solid var(--accent)", color: "var(--accent)", background: "transparent" } : { background: "var(--accent)", color: "#fff" }) }}>
-                {p.button ? <>{p.button}&nbsp;&rarr;</> : <>{href ? p.cta.via : p.cta.direct} &middot; ${p.price}{wasOf(k) && <s style={{ opacity: 0.7, fontWeight: 400, marginLeft: 6 }}>${wasOf(k)}</s>}&nbsp;&rarr;</>}
+                {href || p.button ? <>{p.button || p.cta.via}&nbsp;&rarr;</> : <>{href ? p.cta.via : p.cta.direct} &middot; ${p.price}{wasOf(k) && <s style={{ opacity: 0.7, fontWeight: 400, marginLeft: 6 }}>${wasOf(k)}</s>}&nbsp;&rarr;</>}
               </span>
             </div>
             {p.thumb && <img src={p.thumb} width={44} height={57} alt="" style={{ width: 44, height: 57, objectFit: "cover", objectPosition: "top", borderRadius: 3, border: "1px solid var(--border)", flexShrink: 0 }} />}

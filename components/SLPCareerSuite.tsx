@@ -592,12 +592,12 @@ export default function SLPCareerSuite() {
   const renderWelcome = () => (
     <div style={{ ...S.wrap, textAlign: "center", padding: "48px 0 20px" }}>
       <span style={S.tag}>Free preview · No account</span>
-      <h1 style={{ ...S.h1, fontSize: "clamp(31px, 6.2vw, 46px)", lineHeight: 1.08, marginTop: 18, textWrap: "balance" }}>Your SLP résumé, translated into <em>a career you actually want.</em></h1>
-      <p style={{ ...S.p, maxWidth: 520, margin: "0 auto 28px", fontSize: 16 }}>Upload your résumé and one job posting. See exactly how your clinical experience maps to that role, in the words a hiring manager reads.</p>
-      <button style={S.btn} onClick={() => setStep(STEPS.RESUME)}
+      <h1 style={{ ...S.h1, fontSize: "clamp(31px, 6.2vw, 46px)", lineHeight: 1.08, marginTop: 18, textWrap: "balance" }}>Does your SLP résumé <em>fit this job?</em></h1>
+      <p style={{ ...S.p, maxWidth: 520, margin: "0 auto 28px", fontSize: 16 }}>Compare your résumé with a job posting. See where you meet the requirements, what’s missing and how to rewrite three bullets for free.</p>
+      <button style={S.btn} onClick={() => { track("select_content", { content_type: "resume_preview_start" }); setStep(STEPS.RESUME); }}
         onMouseEnter={(e) => ((e.target as HTMLButtonElement).style.background = "var(--accent-light)")}
         onMouseLeave={(e) => ((e.target as HTMLButtonElement).style.background = "var(--accent)")}>
-        Start your translation →
+        Check my résumé free →
       </button>
       <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 14 }}>About 3 minutes · Full package ${priceOf("suite")} once{wasNote("suite")}</p>
 
@@ -690,7 +690,7 @@ export default function SLPCareerSuite() {
         <div style={{ fontFamily: SERIF, fontWeight: 300, fontSize: "clamp(25px, 4.8vw, 34px)", lineHeight: 1.14, letterSpacing: "-0.01em", marginBottom: 18 }}>
           See three of your bullets <em>translated.</em>
         </div>
-        <button style={{ ...S.btn, background: "#fff", color: "#002F15" }} onClick={() => setStep(STEPS.RESUME)}>Start your translation →</button>
+        <button style={{ ...S.btn, background: "#fff", color: "#002F15" }} onClick={() => { track("select_content", { content_type: "resume_preview_start" }); setStep(STEPS.RESUME); }}>Check my résumé free →</button>
         <p style={{ fontSize: 13, color: "rgba(255,255,255,.84)", margin: "12px 0 0" }}>Free preview first. You pay only if you want the full package.</p>
       </div>
 
@@ -723,6 +723,7 @@ export default function SLPCareerSuite() {
       <h2 style={S.h2}>Let's start with your résumé.</h2>
       <ErrorBanner />
       <p style={S.p}>PDF, Word, or paste it in.</p>
+      <p style={{ ...S.p, fontSize: 14 }}>Your file is sent to our server to extract the text. Remove patient and student identifiers before sharing. You can also leave out your home address, phone number and references. Keep the work examples and results.</p>
 
       <div style={{ display: "flex", gap: 0, marginBottom: 20, borderBottom: "1px solid var(--border)" }}>
         {(["upload", "paste"] as const).map((mode) => (
@@ -929,7 +930,7 @@ export default function SLPCareerSuite() {
       </>)}
 
       <div style={{ display: "flex", gap: 12 }}>
-        <button style={S.btnOut} onClick={() => setStep(STEPS.RESUME)}>← Back</button>
+        <button style={S.btnOut} onClick={() => { track("select_content", { content_type: "resume_preview_start" }); setStep(STEPS.RESUME); }}>← Back</button>
         {isExploreMode ? (
           <button style={{ ...S.btn, opacity: goals.workPreferences.length < 3 ? 0.4 : 1 }} disabled={goals.workPreferences.length < 3} onClick={generateExplore}>Explore My Career Paths →</button>
         ) : (
