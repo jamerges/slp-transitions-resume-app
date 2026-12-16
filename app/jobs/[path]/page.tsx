@@ -42,7 +42,7 @@ export async function generateMetadata({
   // The salary band in the description is the part people are scanning for,
   // and it is the sentence answer engines lift. Counts stay out of the title
   // so it does not churn every Monday.
-  const description = `What ${info.label} pays for speech-language pathologists leaving the clinic (${info.range}), how long the move typically takes (${info.timeline}), and the roles open right now.`;
+  const description = `What ${info.label} pays for speech-language pathologists leaving the clinic (${info.range}), how long the move typically takes (${info.timeline}), and recent examples of job listings.`;
   return {
     title: `${title} | SLP Transitions`,
     description,
@@ -119,8 +119,8 @@ export default async function PathPage({
 
       <p style={{ ...S.p, marginBottom: 18 }}>
         {roles.length === 0
-          ? `No ${info.label} openings turned up in this week's scan, which happens — it is a smaller category and the boards move. Everything below still holds, and the list refreshes every Monday.`
-          : `${roles.length} ${roles.length === 1 ? "opening" : "openings"} right now${
+          ? `No ${info.label} openings appeared in our ${formatUpdated()} scan. Try the search terms below on employer sites.`
+          : `${roles.length} ${roles.length === 1 ? "opening" : "openings"} in the ${formatUpdated()} scan${
               remote ? `, ${remote} of them remote` : ""
             }, at ${companyCount(roles)} ${
               companyCount(roles) === 1 ? "company" : "companies"
@@ -177,7 +177,7 @@ export default async function PathPage({
 
       {roles.length === 0 ? (
         <p style={S.p}>
-          Nothing open in this category this week.{" "}
+          No listings in this scan.{" "}
           <a href="/companies" style={{ color: "var(--accent)" }}>
             The companies list
           </a>{" "}
@@ -258,7 +258,7 @@ export default async function PathPage({
       </div>
 
       <p style={{ fontSize: 12, color: "var(--light)", marginTop: 22, lineHeight: 1.6 }}>
-        How this list is built: every Monday we read the public job boards of the
+        How this list is built: we scan the public job boards of the
         companies in our directory, keep the roles a former SLP could realistically
         land, and drop anything requiring a licence you don&rsquo;t hold. Postings close
         without warning &mdash; if a link is dead, the role is gone.
