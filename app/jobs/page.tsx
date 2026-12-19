@@ -1,3 +1,5 @@
+import { currentBoard } from "@/lib/jobs-store";
+export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/ui";
 import { S } from "@/components/tokens";
@@ -5,10 +7,8 @@ import OpenRoles from "@/components/OpenRoles";
 import { collectionLd, JsonLd } from "@/lib/seo";
 import { COMPANY_COUNT } from "@/lib/companies";
 import {
-  ROLES,
   PATH_LIST,
   SITE,
-  GENERATED_AT,
   formatUpdated,
 
   remoteCount,
@@ -34,9 +34,10 @@ export const metadata: Metadata = {
 // Unlike /companies (which points at the WP lead-magnet page), this is
 // genuinely new content worth ranking on its own, so it stays indexable.
 
-export default function JobsPage() {
-  const remote = remoteCount();
-  const updated = formatUpdated();
+export default async function JobsPage() {
+  const { roles: ROLES, date: GENERATED_AT } = await currentBoard();
+  const remote = remoteCount(ROLES);
+  const updated = formatUpdated(GENERATED_AT);
 
 
   const counts: Record<string, number> = {};
@@ -51,7 +52,7 @@ export default function JobsPage() {
         data={collectionLd({
           url: URL,
           name: "Non-clinical job listings for SLPs",
-          description: `${ROLES.length} openings at ${companyCount()} companies that hire speech-language pathologists into non-clinical work, grouped by ${PATH_LIST.length} career paths.`,
+          description: `${ROLES.length} openings at ${companyCount(ROLES)} companies that hire speech-language pathologists into non-clinical work, grouped by ${PATH_LIST.length} career paths.`,
           modified: GENERATED_AT,
           // The hub points at the path pages rather than the individual
           // roles; each of those carries its own ItemList of openings.
@@ -64,7 +65,7 @@ export default function JobsPage() {
 
       <h1 style={S.h1}>Non-clinical jobs <em>for SLPs</em></h1>
       <p style={{ ...S.p, marginBottom: 8 }}>
-        On {updated}, we found {ROLES.length} listings across {companyCount()} companies. Our scan flagged {remote} as remote. Check the original posting for availability and location restrictions.
+        On {updated}, we found {ROLES.length} listings across {companyCount(ROLES)} companies. Our scan flagged {remote} as remote. Check the original posting for availability and location restrictions.
       </p>
 
       {/* The nav sends "Jobs & companies" here, so the list is the other half of

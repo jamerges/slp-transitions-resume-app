@@ -1,3 +1,5 @@
+import { currentBoard } from "@/lib/jobs-store";
+export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/ui";
@@ -6,9 +8,7 @@ import { collectionLd, roleItems, JsonLd } from "@/lib/seo";
 import {
   PATH_LIST,
   SITE,
-  GENERATED_AT,
   formatUpdated,
-  rolesFor,
   pathInfo,
   remoteCount,
   companyCount,
@@ -61,7 +61,8 @@ export default async function PathPage({
   const meta = PATH_LIST.find((p) => p.slug === path);
   if (!info || !meta) notFound();
 
-  const roles = rolesFor(path);
+  const { roles: all, date: GENERATED_AT } = await currentBoard();
+  const roles = all.filter(role => role.path === path);
   const remote = remoteCount(roles);
   const url = `${SITE}/jobs/${path}`;
 
@@ -119,8 +120,8 @@ export default async function PathPage({
 
       <p style={{ ...S.p, marginBottom: 18 }}>
         {roles.length === 0
-          ? `No ${info.label} openings appeared in our ${formatUpdated()} scan. Try the search terms below on employer sites.`
-          : `${roles.length} ${roles.length === 1 ? "opening" : "openings"} in the ${formatUpdated()} scan${
+          ? `No ${info.label} openings appeared in our ${formatUpdated(GENERATED_AT)} scan. Try the search terms below on employer sites.`
+          : `${roles.length} ${roles.length === 1 ? "opening" : "openings"} in the ${formatUpdated(GENERATED_AT)} scan${
               remote ? `, ${remote} of them remote` : ""
             }, at ${companyCount(roles)} ${
               companyCount(roles) === 1 ? "company" : "companies"
@@ -172,7 +173,7 @@ export default async function PathPage({
         Open {info.label} roles{roles.length ? ` (${roles.length})` : ""}
       </h2>
       <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 14 }}>
-        Updated {formatUpdated()}. Each link goes straight to the company.
+        Updated {formatUpdated(GENERATED_AT)}. Each link goes straight to the company.
       </p>
 
       {roles.length === 0 ? (

@@ -1,6 +1,9 @@
 {
   "crons": [
     { "path": "/api/cron/stalled-reports", "schedule": "0 15 * * *" },
-    { "path": "/api/cron/quiz-followups", "schedule": "30 15 * * *" }
+    { "path": "/api/cron/quiz-followups", "schedule": "30 15 * * *" },
+    { "path": "/api/cron/jobs", "schedule": "30 15 * * 1" },
+    { "path": "/api/cron/jobs/standard", "schedule": "30 16 * * 1" },
+    { "path": "/api/cron/jobs/retry", "schedule": "30 18 * * 1" }
   ]
 }

@@ -1,5 +1,7 @@
+import { currentBoard } from "@/lib/jobs-store";
+export const dynamic = "force-dynamic";
 import type { MetadataRoute } from "next";
-import { SITE, PATH_LIST, GENERATED_AT } from "@/lib/open-roles";
+import { SITE, PATH_LIST } from "@/lib/open-roles";
 
 /**
  * Only pages that should rank. /companies is noindex (it points its canonical
@@ -9,7 +11,8 @@ import { SITE, PATH_LIST, GENERATED_AT } from "@/lib/open-roles";
  * lastModified on the job pages comes from the snapshot rather than the build,
  * so a redeploy that ships no new roles does not claim freshness it hasn't got.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { date: GENERATED_AT } = await currentBoard();
   return [
     { url: SITE, changeFrequency: "monthly", priority: 1 },
     { url: `${SITE}/quiz`, changeFrequency: "monthly", priority: 0.9 },
