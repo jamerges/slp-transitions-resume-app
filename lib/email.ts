@@ -1,3 +1,4 @@
+import { examples, reportLinkFor } from "./quiz-followup";
 import { Resend } from "resend";
 import { priceOf, wasNote } from "./pricing";
 import { PATHS, STAGES, pathImage, type StageKey } from "@/lib/quiz";
@@ -648,8 +649,8 @@ export async function sendReportReminderEmail(input: {
  * Personal follow-ups after a quiz result. Deliberately plain: no header art,
  * short paragraphs, from James, reply-to James, and grounded in the reader's
  * own result (path, range, first move) rather than a template. Sent by the
- * quiz-followups cron: day 2 nudges toward the report, day 6 asks one
- * question and pitches nothing. Every one carries a signed opt-out link.
+ * quiz-followups cron: day 2 nudges toward the report, day 6 offers a message to adapt or asks a
+ * stage-specific question. Every one carries a signed opt-out link.
  */
 const REPLY_TO = SUPPORT_EMAIL;
 const plainWrap = (paras: string[], unsub: string, why: string = "You took the career quiz at slptransitions.com.") =>
@@ -668,83 +669,70 @@ export interface QuizFollowupDay2Input {
 export function renderQuizFollowupDay2(input: QuizFollowupDay2Input): { subject: string; html: string } {
   const { name, top, unsubUrl, stage } = input;
   const first = (name || "").trim().split(/\s+/)[0] || "there";
-  // The result page with this path preset, where the report is one button and
-  // builds at once. (Until 2026-11-11 this pointed at the résumé-first flow.)
-  const link = `${APP_URL}/quiz?path=${encodeURIComponent(top.slug)}`;
-  const site = "https://slptransitions.com";
-  const a = (href: string, text: string) => `<a href="${href}" style="color:#004820;">${text}</a>`;
   const opening = `Hi ${esc(first)},`;
-  const intro = `James here, from SLP Transitions. Your quiz came back <strong>${esc(top.label)}</strong> two days ago. Two days is when a result gets bookmarked or forgotten, so this is the nudge.`;
-  const context = `For context, that path runs ${esc(top.range)}, and the typical move takes ${esc(top.timeline)}. ${esc(top.caveat)}`;
-  const report = `If you want it written for you: the $${priceOf("report")} Pivot Report turns your quiz answers into three paths, the first job title in each and a 30-day plan. No resume needed, and it opens the moment you pay: ${a(link, link)}`;
-  const close = `Either way, reply and tell me where you are with it. I read every one of these.`;
-  const sheet = `Your map from the result page, if you want it on paper: ${a(mapUrl(stage as StageKey | null, top.slug), "print or save it here")}. It has the one move for your stage and three dated lines for weeks 1, 6 and 12.`;
-  const ground = `If you want the guided version of the decision itself, ${a(`${APP_URL}/course/ground?stage=${stage || ""}&path=${encodeURIComponent(top.slug)}`, "Getting Started for SLPs")} puts it in writing: what your degree is worth now, what gave you energy, and what you can't afford to lose, then gets you to the people who already made the move and through the r\u00e9sum\u00e9 pass. Twelve lessons with the workbook, $${priceOf("ground")} once${wasNote("ground")}, credited toward the full program later.`;
-  // The stage question decides what comes first. Stages 1-3 get no pitch:
-  // a stage-2 reader greeted with a checkout link stops reading.
-  let body: string[];
-  switch (stage) {
-    case "private":
-      body = [opening, intro,
-        `You said you haven&rsquo;t told anyone yet. That&rsquo;s fine. Most people who leave spend a while looking quietly first, and looking commits you to nothing. The one thing I&rsquo;d read this week is ${a(`${site}/youre-allowed-to-want-out/`, "the five stages of leaving")}: it names the belief that keeps people stuck at each one and the single small move out of it, and stage one is exactly where you are.`,
-        `When you&rsquo;re ready for the practical part, your result is ${esc(top.label)}: ${esc(top.range)}, typically ${esc(top.timeline)}. It&rsquo;ll keep.`,
-        sheet, ground, close, `James`];
-      break;
-    case "guilt":
-      body = [opening, intro,
-        `You said the guilt is the loud part right now. I won&rsquo;t argue you out of it in an email. Two things helped me: the degree goes with you (every path on the site runs on it), and wanting out doesn&rsquo;t undo the good you did. If you want the longer version, ${a(`${site}/5-hidden-fears-stopping-slps-from-making-a-career-change-and-how-to-overcome-them/`, "this piece on the five fears")} names the sunk-cost trap directly.`,
-        `The practical part will still be here when you want it: ${esc(top.label)} runs ${esc(top.range)}, and the typical move takes ${esc(top.timeline)}.`,
-        sheet, ground, close, `James`];
-      break;
-    case "permission":
-      body = [opening, intro,
-        `You said you keep reading exit stories and wondering if it&rsquo;s really possible. It is, including for people without a coding side-hustle or a spouse with a big salary. ${a(`${site}/slp-to-software-engineer-jeannette-roberes/`, "Jeannette")} was a working SLP who taught herself. ${a(`${site}/slp-to-consultant-rachel-archambault/`, "Rachel")} built a consulting practice from one training she was already giving. ${a(`${site}/reinventing-yourself-mattie-murrey-tegels/`, "Mattie")} did it in her fifties.`,
-        `Your own result, when you want it: ${esc(top.label)}, ${esc(top.range)}, typically ${esc(top.timeline)}. The first move is small: ${esc(top.firstMove)}`,
-        report, sheet, close, `James`];
-      break;
-    case "action":
-      body = [opening, intro,
-        `You said you&rsquo;re applying and not getting traction. Nine times out of ten the resume is the problem. It still reads clinical, so a recruiter files it in the wrong pile in about seven seconds. ${a(`${site}/slp-resume-non-clinical/`, "This is what actually gets interviews")}, and if you want yours translated line by line against a real posting, ${a(`${APP_URL}/?from=quiz&path=${encodeURIComponent(top.roleOption)}`, "the Career Pivot Suite")} does that for $${priceOf("suite")}${wasNote("suite")}, with a free preview first, and it includes the $9 report.`,
-        context, sheet, close, `James`];
-      break;
-    default:
-      body = [opening, intro,
-        `If I were you, the first thing I&rsquo;d do this week: ${esc(top.firstMove)}`,
-        context, report, sheet, close, `James`];
+  const intro = `Your quiz pointed to <strong>${esc(top.label)}</strong>. `;
+  const wrap = (subject: string, ...lines: string[]) => ({
+    subject, html: plainWrap([opening, ...lines, "James"], unsubUrl),
+  });
+  if (stage === "private" || stage === "guilt") {
+    return wrap("A way to try out your quiz result privately",
+      intro + (stage === "private" ? "You can explore that quietly." : "It’s okay to like parts of your work and wonder what else you could do."),
+      "Open one job description. Pick one task you’d enjoy doing more often and one you’d be happy to leave behind. Keep those two lines for the next posting you read.",
+      `<a href="${esc(mapUrl(stage, top.slug))}">Save your free career map</a>`);
   }
-  return { subject: `Your ${top.label} result, and the part I'd start with`, html: plainWrap(body, unsubUrl) };
+  if (stage === "action") return wrap("Try this with one job posting",
+    intro + "Pick a job you’d actually apply for. Find the first requirement you can back up with a story from your work.",
+    "Write down who needed help, what you changed and how you knew it worked. That’s the start of a résumé bullet.",
+    `<a href="${APP_URL}/?from=quiz&amp;path=${encodeURIComponent(top.roleOption)}">Preview three rewritten bullets for free</a>`);
+  const example = examples[top.slug];
+  if (!example) return wrap("One small step after your quiz", intro + esc(top.firstMove));
+  const [title, task, question] = example;
+  return wrap(`Try searching for “${title}”`,
+    intro + (stage === "permission" ? "If you’re wondering whether an SLP could do that work, try this with one posting." : "I’d start with one job title this week."),
+    `Search for <strong>${esc(title)}</strong>. If you see a line like “${esc(task)},” think back to your clinical work.`,
+    esc(question),
+    "If so, write down what you did and what changed. That’s one example you can bring to an interview. If the task is new to you, save it as a question for someone in the role.",
+    `The $${priceOf("report")} Pivot Report compares three paths and gives you a week-by-week plan. You can see a sample before you decide.`,
+    reportCta(top.slug, "day2"));
 }
 
-export async function sendQuizFollowupDay2(input: QuizFollowupDay2Input): Promise<void> {
-  const { subject, html } = renderQuizFollowupDay2(input);
-  const { to } = input;
-  await getResend().emails.send({
-    from: FROM_ADDRESS, to, replyTo: REPLY_TO,
-    subject,
-    html,
-  });
+function reportCta(slug: string, step: "day2" | "day6") {
+  return `<a href="${esc(reportLinkFor(APP_URL, slug, step))}" style="color:#004820;font-weight:600;">See my result and a sample plan &rarr;</a>`;
 }
 
-export async function sendQuizFollowupDay6(input: {
-  to: string;
-  name?: string;
-  top: { label: string };
-  unsubUrl: string;
-}): Promise<void> {
-  const { to, name, top, unsubUrl } = input;
-  const first = (name || "").trim().split(/\s+/)[0] || "there";
-  const html = plainWrap([
-    `Hi ${esc(first)},`,
-    `Six days ago your quiz said <strong>${esc(top.label)}</strong>. No pitch in this one, just one question.`,
-    `What&rsquo;s actually stopping you? Skip &ldquo;I haven&rsquo;t had time&rdquo; and name the thing underneath: the loans, the degree you&rsquo;d feel you were wasting, not knowing whether anyone would hire you, feeling like you&rsquo;d be quitting on the kids or the patients.`,
-    `Reply with one sentence. I&rsquo;m collecting these to figure out what to build next, and I answer each one myself.`,
-    `James`,
-  ], unsubUrl);
-  await getResend().emails.send({
-    from: FROM_ADDRESS, to, replyTo: REPLY_TO,
-    subject: "Quick question",
-    html,
-  });
+export function renderQuizFollowupDay6(input: QuizFollowupDay2Input): { subject: string; html: string } {
+  const { name, top, stage, unsubUrl } = input;
+  const hello = `Hi ${esc((name || "").trim().split(/\s+/)[0] || "there")},`;
+  const title = examples[top.slug]?.[0];
+  if (title && (!stage || stage === "permission" || stage === "panic")) {
+    return { subject: "What I’d ask an SLP who made the switch", html: plainWrap([
+      hello,
+      `If you’re still curious about <strong>${esc(top.label)}</strong>, try looking up “${esc(title)}” and “SLP” on LinkedIn. Here’s a note you can borrow.`,
+      `<em>Hi [Name], I’m an SLP exploring ${esc(title)} roles. I saw you made a similar move. Which part of your clinical work helped most in your first month, and what did you have to learn from scratch?</em>`,
+      "Even a short reply can tell you which part of the job to try out first.",
+      `Want help with the next few weeks? The Pivot Report includes a 30-day plan and three messages you can adapt, including a follow-up to ask for a referral. It’s $${priceOf("report")} once. No résumé needed.`,
+      reportCta(top.slug, "day6"), "James",
+    ], unsubUrl) };
+  }
+  const question = stage === "action" ? "Where are you getting stuck with applications right now?" :
+    stage === "guilt" ? "What part of being an SLP would you most want to keep in your next job?" :
+    "What would you want to find out before taking another step?";
+  return { subject: "One question about your quiz result", html: plainWrap([
+    hello, `You matched with <strong>${esc(top.label)}</strong> last week. ${question}`,
+    "If you feel like replying, a sentence is plenty.", "James",
+  ], unsubUrl) };
+}
+
+async function sendQuizNote(to: string, note: { subject: string; html: string }) {
+  const { error } = await getResend().emails.send({ from: FROM_ADDRESS, to, replyTo: REPLY_TO, ...note });
+  if (error) throw new Error("Resend rejected quiz follow-up");
+}
+
+export async function sendQuizFollowupDay2(input: QuizFollowupDay2Input) {
+  await sendQuizNote(input.to, renderQuizFollowupDay2(input));
+}
+export async function sendQuizFollowupDay6(input: QuizFollowupDay2Input) {
+  await sendQuizNote(input.to, renderQuizFollowupDay6(input));
 }
 
 /** A few days after a purchase: one question, a reminder that the refund is real, and
@@ -791,17 +779,17 @@ export function renderUnfinishedCheckoutEmail(input: { name?: string; pathLabel?
   const { name, pathLabel, link, unsubUrl } = input;
   const html = plainWrap([
     `Hi ${esc((name || "").trim().split(/\s+/)[0] || "there")},`,
-    `You opened the checkout for your Pivot Report${pathLabel ? ` after your quiz came back as <strong>${esc(pathLabel)}</strong>` : ""} and didn&rsquo;t finish. Nothing was charged.`,
-    `If something on the page put you off, or you had a question it didn&rsquo;t answer, reply and tell me. I read every reply myself.`,
-    `If you only got interrupted, <a href="${link}" style="color:#004820;font-weight:600;">your result is still here</a>. The report is $${priceOf("report")} once, it opens the moment you pay, and you get a refund within 30 days if it doesn&rsquo;t help.`,
+    `Did you have a question about the Pivot Report${pathLabel ? ` for <strong>${esc(pathLabel)}</strong>` : ""}?`,
+    `You can start with your quiz result and add your résumé later for one free update. If something else gave you pause, just reply and ask.`,
+    `The report costs $${priceOf("report")} once and comes with a 30-day refund. <a href="${esc(link)}" style="color:#004820;font-weight:600;">Return to the quiz</a>`,
     `James`,
   ], unsubUrl, "You started a checkout at slptransitions.com.");
-  return { subject: "You stopped at the checkout", html };
+  return { subject: "Any questions about the Pivot Report?", html };
 }
 
 export async function sendUnfinishedCheckoutEmail(input: { to: string; name?: string; pathLabel?: string; link: string; unsubUrl: string }): Promise<void> {
   const { subject, html } = renderUnfinishedCheckoutEmail(input);
-  await getResend().emails.send({ from: FROM_ADDRESS, to: input.to, replyTo: REPLY_TO, subject, html });
+  await sendQuizNote(input.to, { subject, html });
 }
 
 export async function sendPreviewFollowupEmail(input: { to: string; jobTitle: string; score: number; link: string; until: string; unsubUrl: string }): Promise<void> {

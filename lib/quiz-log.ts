@@ -41,16 +41,25 @@ export async function recordQuizCompletion(
   await r.zadd(KEY, { score: ts, member });
 }
 
+// Upstash auto-deserializes JSON members by default. Older clients may return strings.
+export function decodeCompletion(raw: unknown, score: unknown): Completion | null {
+  try {
+    const m = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!m || typeof m.e !== "string" || !m.e.includes("@") ||
+        typeof m.s !== "string" || !m.s || !Number.isFinite(Number(score))) return null;
+    return { email: m.e.trim().toLowerCase(), slug: m.s, name: typeof m.n === "string" ? m.n : undefined,
+      stage: m.st || undefined, ts: Number(score), answers: m.a || undefined, runnerUp: m.ru || undefined };
+  } catch { return null; }
+}
+
 /** Completions whose timestamp falls in [fromMs, toMs]. */
 export async function completionsBetween(fromMs: number, toMs: number): Promise<Completion[]> {
   const r = getRedis(); if (!r) return [];
   const rows = (await r.zrange(KEY, fromMs, toMs, { byScore: true, withScores: true })) as (string | number)[];
   const out: Completion[] = [];
   for (let i = 0; i + 1 < rows.length; i += 2) {
-    try {
-      const m = JSON.parse(String(rows[i]));
-      out.push({ email: m.e, slug: m.s, name: m.n || undefined, stage: m.st || undefined, ts: Number(rows[i + 1]) });
-    } catch { /* skip malformed */ }
+    const c = decodeCompletion(rows[i], rows[i + 1]);
+    if (c) out.push(c);
   }
   return out;
 }
@@ -63,10 +72,8 @@ export async function latestCompletionFor(email: string): Promise<Completion | n
   if (!want) return null;
   const rows = (await r.zrange(KEY, 0, -1, { rev: true, withScores: true })) as (string | number)[];
   for (let i = 0; i + 1 < rows.length; i += 2) {
-    try {
-      const m = typeof rows[i] === "string" ? JSON.parse(String(rows[i])) : (rows[i] as any);
-      if (m?.e === want) return { email: m.e, slug: m.s, name: m.n || undefined, stage: m.st || undefined, ts: Number(rows[i + 1]), answers: m.a || undefined, runnerUp: m.ru || undefined };
-    } catch { /* skip malformed */ }
+    const c = decodeCompletion(rows[i], rows[i + 1]);
+    if (c?.email === want) return c;
   }
   return null;
 }

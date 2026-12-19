@@ -79,3 +79,19 @@ export async function upsertSubscriber(input: {
     return false;
   }
 }
+
+// A subscriber can opt out in a newsletter without touching the app's opt-out link.
+// Skip promotional mail when we cannot confirm an active subscription.
+export async function canSendQuizFollowup(email: string): Promise<boolean> {
+  const key = process.env.MAILERLITE_API_KEY;
+  if (!key) throw new Error("Missing MailerLite credentials");
+  const response = await fetch(`${API}/subscribers/${encodeURIComponent(email)}`, {
+    headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+    cache: "no-store", signal: AbortSignal.timeout(4000),
+  });
+  if (response.status === 404) return false;
+  if (!response.ok) throw new Error("Subscriber lookup failed");
+  const { data } = await response.json();
+  return data?.status === "active" && !data.fields?.customer_product &&
+    !data.groups?.some((group: { id: string }) => Object.values<string>(CUSTOMER_GROUPS).includes(String(group.id)));
+}

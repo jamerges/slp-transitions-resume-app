@@ -1,6 +1,8 @@
+import { reportLinkFor } from "./quiz-followup";
+import { canSendQuizFollowup } from "./mailerlite";
 import Stripe from "stripe";
 import { claimOnce, previewsBetween, PREVIEW_TTL_DAYS } from "./stash";
-import { isUnsubscribed, unsubUrl, latestCompletionFor } from "./quiz-log";
+import { isCustomer, isUnsubscribed, unsubUrl, latestCompletionFor } from "./quiz-log";
 import { PATHS } from "./quiz";
 import { sendBuyerFeedbackEmail, sendPreviewFollowupEmail, sendUnfinishedCheckoutEmail, sendOpsAlert } from "./email";
 import { SUPPORT_EMAIL } from "./contact";
@@ -129,6 +131,7 @@ export async function runBuyerFollowups(opts: { dry?: boolean } = {}): Promise<F
       seen.add(email);
       if (email === owner) { skip("owner"); continue; }
       if (await isUnsubscribed(email)) { skip("unsubscribed"); continue; }
+      if (await isCustomer(email)) { skip("customer"); continue; }
       // Paid for anything in the last month, including a second try at this checkout?
       let bought = false;
       for await (const paid of getStripe().checkout.sessions.list({
@@ -140,11 +143,13 @@ export async function runBuyerFollowups(opts: { dry?: boolean } = {}): Promise<F
       const done = await latestCompletionFor(email).catch(() => null);
       const path = done?.slug ? PATHS[done.slug] : null;
       const label = `${email}${path ? ` (${path.label})` : ""}`;
+      if (!(await canSendQuizFollowup(email))) { skip("not eligible"); continue; }
       if (dry) { run.unfinished.push(label); continue; }
       if (!(await claimOnce(`ab:${email}`, 30 * DAY))) { skip("already nudged"); continue; }
+      if (!(await claimOnce(`quiz-contact:${email}`, 20 * 3600))) { skip("recent quiz note"); continue; }
       await sendUnfinishedCheckoutEmail({
         to: email, name: done?.name, pathLabel: path?.label,
-        link: path ? `${APP_URL}/quiz?path=${path.slug}` : `${APP_URL}/quiz`,
+        link: path ? reportLinkFor(APP_URL, path.slug, "checkout") : `${APP_URL}/quiz`,
         unsubUrl: unsubUrl(email),
       });
       run.unfinished.push(label);

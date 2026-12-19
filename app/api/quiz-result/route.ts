@@ -39,7 +39,7 @@ export async function POST(req: Request) {
 
     // Our own timestamp for the follow-up cron. Never blocks the result.
     const answers = sanitizeQuizSnapshot({ a: rawAnswers, top: top.slug })?.a;
-    recordQuizCompletion(email, top.slug, name, stage, answers, runnerUp?.slug).catch((e) =>
+    await recordQuizCompletion(email, top.slug, name, stage, answers, runnerUp?.slug).catch((e) =>
       console.error("[/api/quiz-result] completion log failed", e)
     );
 

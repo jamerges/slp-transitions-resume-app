@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { canSendQuizFollowup } from "@/lib/mailerlite";
+import { SUPPORT_EMAIL } from "@/lib/contact";
 import { PATHS } from "@/lib/quiz";
 import { completionsBetween, isCustomer, isUnsubscribed, unsubUrl } from "@/lib/quiz-log";
 import { claimOnce } from "@/lib/stash";
@@ -6,9 +8,9 @@ import { sendQuizFollowupDay2, sendQuizFollowupDay6, sendOpsAlert } from "@/lib/
 import { runBuyerFollowups } from "@/lib/buyer-followups";
 
 /**
- * Daily. Two personal follow-ups after a quiz result: day 2 (the first move,
- * plus the report) and day 6 (one question, no pitch). Each sends at most
- * once per address via claimOnce, skips buyers and anyone who opted out, and
+ * Daily. Two personal follow-ups after a quiz result: day 2 (a posting exercise)
+ * and day 6 (outreach or a question). Each sends at most
+ * once per address per seven days via claimOnce, skips buyers and anyone who opted out, and
  * only considers completions we recorded ourselves. Gated on CRON_SECRET.
  */
 export const runtime = "nodejs";
@@ -24,37 +26,39 @@ export async function GET(req: Request) {
   }
 
   const now = Date.now();
-  const sent = { day2: [] as string[], day6: [] as string[] };
-  const skipped = { customer: 0, unsubscribed: 0, already: 0, unknownPath: 0 };
-
-  const windows: Array<[keyof typeof sent, number, number]> = [
-    ["day2", now - 3 * DAY, now - 2 * DAY],
-    ["day6", now - 7 * DAY, now - 6 * DAY],
-  ];
-
-  for (const [stage, from, to] of windows) {
-    for (const c of await completionsBetween(from, to)) {
-      const top = PATHS[c.slug];
-      if (!top) { skipped.unknownPath++; continue; }
-      if (await isUnsubscribed(c.email)) { skipped.unsubscribed++; continue; }
+  // Keep only the most recent attempt. A new quiz resets the clock. The
+  // checkout reminder gets priority over a general note on the same run.
+  const buyers = await runBuyerFollowups().catch(() => ({ error: "Buyer follow-up failed" }));
+  const sent = { day2: 0, day6: 0 };
+  const skipped = { customer: 0, unsubscribed: 0, already: 0, unknownPath: 0, ineligible: 0 };
+  let failures = 0;
+  const recent = await completionsBetween(now - 7 * DAY, now);
+  const latest = new Map(recent.map(c => [c.email, c]));
+  for (const c of latest.values()) {
+    const age = (now - c.ts) / DAY;
+    const step = age >= 2 && age < 3 ? "day2" : age >= 6 && age < 7 ? "day6" : null;
+    if (!step) continue;
+    const top = PATHS[c.slug];
+    if (!top?.slug) { skipped.unknownPath++; continue; }
+    try {
+      if (c.email === SUPPORT_EMAIL || await isUnsubscribed(c.email)) { skipped.unsubscribed++; continue; }
       if (await isCustomer(c.email)) { skipped.customer++; continue; }
-      if (!(await claimOnce(`fu:${stage}:${c.email}`))) { skipped.already++; continue; }
-      const u = unsubUrl(c.email);
-      if (stage === "day2") await sendQuizFollowupDay2({ to: c.email, name: c.name, top, unsubUrl: u, stage: c.stage });
-      else await sendQuizFollowupDay6({ to: c.email, name: c.name, top, unsubUrl: u });
-      sent[stage].push(c.email);
+      if (!(await canSendQuizFollowup(c.email))) { skipped.ineligible++; continue; }
+      if (!(await claimOnce(`fu:${step}:${c.email}`))) { skipped.already++; continue; }
+      if (!(await claimOnce(`quiz-contact:${c.email}`, 20 * 3600))) { skipped.already++; continue; }
+      const send = step === "day2" ? sendQuizFollowupDay2 : sendQuizFollowupDay6;
+      await send({ to: c.email, name: c.name, top, unsubUrl: unsubUrl(c.email), stage: c.stage });
+      sent[step]++;
+    } catch {
+      // Keep the claim on ambiguous delivery errors to avoid duplicate messages.
+      failures++;
     }
   }
-
-  const total = sent.day2.length + sent.day6.length;
-  if (total) {
+  if (recent.length || failures) {
     await sendOpsAlert({
-      subject: `Quiz follow-ups sent: ${sent.day2.length} day-2, ${sent.day6.length} day-6`,
-      lines: [...sent.day2.map((e) => `day2: ${e}`), ...sent.day6.map((e) => `day6: ${e}`)],
+      subject: `Quiz follow-ups sent: ${sent.day2} day-2, ${sent.day6} day-6, ${failures} errors`,
+      lines: [`Completions in seven days: ${recent.length}`, `Skipped: ${JSON.stringify(skipped)}`],
     }).catch(() => {});
   }
-  // The buyer notes (feedback after a purchase, the day after an unbought
-  // preview) share this daily run. Their failures never fail the quiz notes.
-  const buyers = await runBuyerFollowups().catch((e) => ({ error: String(e?.message || e) }));
-  return NextResponse.json({ sent, skipped, buyers });
+  return NextResponse.json({ sent, skipped, failures, buyers });
 }

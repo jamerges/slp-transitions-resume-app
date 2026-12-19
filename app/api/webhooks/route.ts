@@ -3,7 +3,7 @@ import { GROUND_NAME } from "@/lib/course-tiers";
 import Stripe from "stripe";
 import { claimOnce, retrieveInputs, retrieveResult, type StashedInputs } from "@/lib/stash";
 import { sendResumeLinkEmail, sendOpsAlert } from "@/lib/email";
-import { revokeAccess, clearGroundBuyer } from "@/lib/quiz-log";
+import { markCustomer, revokeAccess, clearGroundBuyer } from "@/lib/quiz-log";
 
 export const runtime = "nodejs";
 // Fulfilment runs after the 200 response via after(), but the function must
@@ -193,6 +193,10 @@ export async function POST(req: Request) {
       });
       // Stripe retries anything that doesn't answer within seconds, and a
       // generation takes ~90s — so acknowledge first and fulfil after.
+      const email = s.customer_details?.email || s.customer_email;
+      if (email && s.payment_status === "paid") {
+        await markCustomer(email.trim()).catch(() => console.error("[stripe-webhook] customer suppression failed"));
+      }
       after(() => fulfil(s));
       break;
     }
