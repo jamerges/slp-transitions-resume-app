@@ -2,7 +2,7 @@
 // 2026-11-21 (claude-opus-5-5, low effort, through tidyReport) from a TEST set
 // of answers: practical-panic stage, has helped roll out a documentation system
 // and built a workflow, a couple of hours a week, a small pay dip is acceptable.
-// components/ReportSample.tsx shows parts of it beside the offer. Do not edit
+// The customer-success entry in report-excerpts.json comes from this report. Do not edit
 // the words: if something in it is wrong, generate another and replace the lot.
 // Never swap in a buyer's report without their permission.
 export const REPORT_SAMPLE = {

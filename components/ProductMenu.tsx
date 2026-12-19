@@ -25,7 +25,7 @@ export const PRODUCTS: Record<ProductKey, { name: string; price: number; answers
     thumb: "/marketing/workbook-cover.png",
     cta: { direct: "Start here", via: "Start here" },
     button: "Start free",
-    detail: `Start with the free first module. The optional $${GROUND_PRICE} kit includes 12 lessons, a workbook, outreach templates and guided résumé exercises. Choose the Suite for a job-specific rewrite.`,
+    detail: `Start with the free first module. The optional $${GROUND_PRICE} kit includes 12 lessons, a workbook, outreach templates and guided résumé exercises.`,
   },
   report: {
     name: "Pivot Report",
@@ -47,7 +47,7 @@ export default function ProductMenu({
   order,
   onPick,
   hrefFor,
-  heading = "The other two, and what each one answers",
+  heading = "Other career tools",
   quiet = false,
 }: {
   /** Which to list, in order: the ones NOT already sold by the card above. */

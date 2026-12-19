@@ -207,10 +207,6 @@ CSS = """
 .slp-lede{font-size:clamp(1.1rem,1.6vw,1.3rem);line-height:1.5;color:var(--slate);
   margin-top:1.3rem!important;max-width:30em}
 .slp-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.9rem}
-.slp-trust{margin-top:1.1rem!important;font-size:.92rem;color:var(--slate)}
-.slp-trust b{color:var(--forest);font-weight:600}
-.slp-side{font-size:.92rem;color:var(--slate);margin-top:1.3rem!important}
-.slp-side a{color:var(--forest)!important;font-weight:600;border-bottom:1px solid currentColor}
 /* three real people, staggered: one tall, two square. The caption is a strip
    under the photo, never over it: two of the three are tight headshots and an
    overlaid tag covered the mouth and chin. */
@@ -383,12 +379,7 @@ def build():
     # reader's own phrase.
     a('<p class="slp-lede">You&rsquo;re allowed to want out. See the paths, what they pay, '
       'and how long each move takes.</p>')
-    # One filled button, and it means the quiz. The Suite is a text link for
-    # the few who already hold a posting.
     a(f'<div class="slp-actions"><a class="slp-btn slp-btn-primary" href="{QUIZ}?{utm("home_hero")}">Find my career path &rarr;</a></div>')
-    a('<p class="slp-trust"><b>Free</b> &middot; <b>2 minutes</b> &middot; nine questions</p>')
-    a(f'<p class="slp-side">Have a job posting already? <a href="{APP}?{utm("home_hero_suite")}">'
-      'Translate your r&eacute;sum&eacute; for it &rarr;</a></p>')
     a('</div>')
     # Each photo links to that person's story. The first is tall, the other two
     # square, the last one inset so the three don't read as a grid.

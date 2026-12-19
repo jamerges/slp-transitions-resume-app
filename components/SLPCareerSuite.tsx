@@ -605,15 +605,13 @@ export default function SLPCareerSuite({posting}: {posting?: BoardPosting}) {
 
   const renderWelcome = () => (
     <div style={{ ...S.wrap, textAlign: "center", padding: "48px 0 20px" }}>
-      <span style={S.tag}>Free preview · No account</span>
       <h1 style={{ ...S.h1, fontSize: "clamp(31px, 6.2vw, 46px)", lineHeight: 1.08, marginTop: 18, textWrap: "balance" }}>Does your SLP résumé <em>fit this job?</em></h1>
-      <p style={{ ...S.p, maxWidth: 520, margin: "0 auto 28px", fontSize: 16 }}>Compare your résumé with a job posting. See where you meet the requirements, what’s missing and how to rewrite three bullets for free.</p>
+      <p style={{ ...S.p, maxWidth: 520, margin: "0 auto 28px", fontSize: 16 }}>See which requirements you meet, what’s missing and how to rewrite three résumé bullets.</p>
       <button style={S.btn} onClick={() => { track("select_content", { content_type: "resume_preview_start" }); setStep(STEPS.RESUME); }}
         onMouseEnter={(e) => ((e.target as HTMLButtonElement).style.background = "var(--accent-light)")}
         onMouseLeave={(e) => ((e.target as HTMLButtonElement).style.background = "var(--accent)")}>
         Check my résumé free →
       </button>
-      <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 14 }}>About 3 minutes · Full package ${priceOf("suite")} once{wasNote("suite")}</p>
 
       {/* The product, shown rather than described. A 24-second motion cut of the before/after (Remotion,
           ~/Desktop/slp-transitions-video, ResumeTranslated-Wide), muted and looping; readers who ask for
@@ -644,9 +642,9 @@ export default function SLPCareerSuite({posting}: {posting?: BoardPosting}) {
 
       <Card style={{ marginTop: 36, textAlign: "left" }} highlight>
         <div style={{ fontSize: 14, fontWeight: 700, color: "var(--accent)", marginBottom: 4 }}>
-          Free: no payment, no account
+          Your free preview
         </div>
-        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>Just your email, so we can send your results.</div>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>We’ll email your results. No account needed.</div>
         {[
           "Match score against the job's actual requirements",
           "Requirement-by-requirement breakdown (covered / partial / gap)",
@@ -705,18 +703,13 @@ export default function SLPCareerSuite({posting}: {posting?: BoardPosting}) {
           See three of your bullets <em>translated.</em>
         </div>
         <button style={{ ...S.btn, background: "#fff", color: "#002F15" }} onClick={() => { track("select_content", { content_type: "resume_preview_start" }); setStep(STEPS.RESUME); }}>Check my résumé free →</button>
-        <p style={{ fontSize: 13, color: "rgba(255,255,255,.84)", margin: "12px 0 0" }}>Free preview first. You pay only if you want the full package.</p>
       </div>
 
       <Card style={{ marginTop: 8, textAlign: "left" }}>
-        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>Not sure what role you want yet?</div>
-        <div style={{ fontSize: 14, color: "var(--text)", lineHeight: 1.65, marginBottom: 10 }}>
-          Two options that don&rsquo;t need a job posting. Take the <a href="/quiz" style={{ color: "var(--accent)", fontWeight: 600 }}>2-minute career quiz</a> for a direction with real salary ranges, or start here and pick{" "}
-          <strong style={{ color: "var(--accent)" }}>&ldquo;{NOT_SURE_LABEL}&rdquo;</strong> on the next screen for free role matches from your résumé.
-        </div>
-        <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>
-          From either one you can add the <strong>Pivot Report</strong> (${priceOf("report")}): the stage you&rsquo;re actually in, the three paths your résumé already fits, the first job title to apply for in each, and a 30-day plan.
-        </div>
+        <p style={{ ...S.p, margin: 0, fontSize: 14 }}>
+          Still choosing a direction? <a href="/quiz" style={{ color: "var(--accent)", fontWeight: 600 }}>Take the career quiz</a> or
+          choose &ldquo;{NOT_SURE_LABEL}&rdquo; after adding your résumé to explore matching roles.
+        </p>
       </Card>
     </div>
   );

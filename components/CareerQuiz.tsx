@@ -439,10 +439,9 @@ export default function CareerQuiz({
             <section style={{ maxWidth: 480, margin: "18px auto 0", padding: "18px 16px", background: "var(--accent-bg-subtle)", borderRadius: 16 }}>
               <h2 style={{ ...S.h2, margin: "0 0 8px", fontSize: 23 }}>{planHeading}</h2>
               <p style={{ ...S.p, margin: 0, fontSize: 15 }}>
-                Your Pivot Report gives you a weekly plan to explore <strong>{top.label}</strong>{time != null ? " at a pace that fits your schedule" : ""}.
-                Compare three paths, see which job title to search for first in each, and get three LinkedIn messages you can adapt and send.
+                Your Pivot Report compares three career paths and gives you a 30-day plan based on your quiz answers.
               </p>
-              <ReportSample />
+              <ReportSample path={top} />
               <button
                 ref={reportButton}
                 onClick={() => {
@@ -461,7 +460,7 @@ export default function CareerQuiz({
                 {buying ? "Opening checkout…" : `Get my 30-day plan · $${REPORT_PRICE} →`}
               </button>
               <div style={{ fontSize: 13, lineHeight: 1.5, color: "var(--muted)", marginTop: 9 }}>
-                Pay once · No résumé needed · 30-day refund
+                Pay once. Get a refund within 30 days if it doesn’t help.
               </div>
               {buyError && <p role="alert" style={{ color: "var(--warn)", fontSize: 14 }}>{buyError}</p>}
             </section>
@@ -542,8 +541,7 @@ export default function CareerQuiz({
                 See which skills you can already show an employer, what you’d need to learn and how long each move could take.
               </p>
               <p style={{ ...S.p, maxWidth: 470, margin: "0 auto 16px" }}>
-                Your four-week plan includes a message to someone in the role, a note to a former colleague and a follow-up to ask for a referral.
-                You can add your résumé after checkout for one free update.
+                Get a job title to search for in each path and three messages you can adapt for LinkedIn. You can add your résumé later for one free update.
               </p>
             </div>
 
@@ -596,9 +594,7 @@ export default function CareerQuiz({
                 {buying ? "Opening checkout…" : `Get my 30-day plan · $${REPORT_PRICE} →`}
               </button>
               <p style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 10, lineHeight: 1.6 }}>
-                One-time payment, no subscription ever. 30-day refund if it doesn&rsquo;t help.
-                <br />
-                No job posting or résumé needed. Your report starts generating after payment.
+                No résumé or job posting required. Your report starts generating after payment.
               </p>
             </div>
 
@@ -668,9 +664,10 @@ export default function CareerQuiz({
                   }}
                   style={{ background: "none", border: "none", padding: 0, color: "var(--accent)", fontWeight: 600, cursor: "pointer", fontFamily: "inherit", fontSize: 13 }}
                 >
-                  {buying ? "Opening checkout…" : `Get just the Pivot Report, $${REPORT_PRICE} →`}
+                  {buying ? "Opening checkout…" : `Get the Pivot Report, $${REPORT_PRICE} →`}
                 </button>
               </p>
+              <ReportSample path={top} compact />
             </div>
             <div style={{ borderTop: "1px solid var(--border)", marginTop: 18, paddingTop: 14 }}>
               <ProductMenu
@@ -726,8 +723,9 @@ export default function CareerQuiz({
               >
                 {buying ? "opening checkout…" : `$${REPORT_PRICE} Pivot Report`}
               </button>{" "}
-              turns your answers into three paths, the first job title in each and a 30-day plan, on screen the moment you pay.
+              compares three career paths and gives you a 30-day plan.
             </p>
+            <ReportSample path={top} compact />
             {buyError && <div style={{ fontSize: 13, color: "var(--warn)", marginTop: 10 }}>{buyError}</div>}
             <div style={{ borderTop: "1px solid var(--border)", marginTop: 18, paddingTop: 14 }}>
               <ProductMenu
@@ -771,7 +769,7 @@ export default function CareerQuiz({
       {showIntro && idx === 0 && (
         <div style={{ textAlign: "center", marginBottom: 26 }}>
           <h1 style={{ ...S.h1, fontSize: "clamp(29px, 5.6vw, 40px)", marginBottom: 8 }}>Which direction <em>actually fits you?</em></h1>
-          <p style={{ ...S.p, margin: 0 }}>Nine questions, about two minutes. See your top match here. Enter your email for the full free result.</p>
+          <p style={{ ...S.p, margin: 0 }}>See your top match here. Enter your email for the full free result.</p>
         </div>
       )}
       <div style={{ marginBottom: 26 }} role="progressbar" aria-valuemin={1} aria-valuemax={QUESTIONS.length} aria-valuenow={idx + 1} aria-label={`Question ${idx + 1} of ${QUESTIONS.length}`}>

@@ -1,0 +1,46 @@
+{
+  "customer-success": {
+    "action": "Write one paragraph about the EMR rollout you supported: who you helped, what got them stuck, and how you got them unstuck.",
+    "message": "Hi [Name], I'm an SLP in [your setting] and I noticed you moved from clinical work into implementation. I'm exploring the same switch. The part of my job I've enjoyed most was helping colleagues get comfortable with a new documentation system, and your role looks like a bigger version of that. Would you be open to a short call sometime this month? I'd love to hear how you made the jump and what surprised you."
+  },
+  "clinical-educator": {
+    "action": "On your phone notes, list every time you trained a colleague, supervised a CF or student, or set up an AAC device for someone. Short phrases are fine.",
+    "message": "Hi [Name], I'm an SLP in [your setting] and I noticed you moved from clinical work into an educator role. I've done a lot of AAC trials and training for colleagues, and the teaching side is the part I keep wanting more of. Would you be open to a 15 minute chat about what your day looks like and how you made the switch? No pressure at all if it's a busy season."
+  },
+  "content-marketing": {
+    "action": "Spend under an hour listing every resource, handout or training you've made that others reused, then circle the one you'd be proudest to show a stranger.",
+    "message": "Hi [Name], I'm an SLP working in [your setting] and I noticed you moved from speech therapy into content. I've been making handouts and trainings my colleagues reuse, and writing is the part of my job I'd most like to grow. Would you be open to a 15-minute chat about how you made the switch? I'd value your honest take, including what you'd skip if you did it again."
+  },
+  "data-analysis": {
+    "action": "Save three healthcare analyst postings and mark which requirements you already cover and which ones you don't.",
+    "message": "Hi [Name], I'm an SLP in [your setting], and I saw you moved from speech pathology into analytics. I've been tracking and analyzing outcome data past what my job required, and I've realized that's the part of the work I enjoy most. Would you be open to a 15 minute call sometime this month? I'd love to hear what your first analyst role actually looked like and what helped you land it. Totally fine if now isn't a good time."
+  },
+  "informatics": {
+    "action": "Search LinkedIn Jobs for \"clinical applications analyst\" plus \"sponsorship\" in your region, save the postings that fit, and highlight every phrase that matches what you did during your EMR rollout.",
+    "message": "Hi [Name], I'm an SLP in [your setting] and I noticed you moved from therapy into informatics. I was a superuser when we rolled out our documentation system, and it was the part of the job I liked most. I'm trying to understand how people land that first analyst role. Would you be open to a short call sometime? Even a couple of lines on what worked for you would help a lot."
+  },
+  "instructional-design": {
+    "action": "Start a free trial of Articulate Rise and rebuild the opening section of a training or handout you've already made for colleagues. Treat it as a test drive to see whether the tool feels like play.",
+    "message": "Hi [Name], I'm an SLP in [your setting] and I came across your profile while looking at instructional design. I've been making trainings and materials that colleagues end up reusing, and I'm realizing that's the part of my work I like most. You made the jump I'm considering. Would you be open to a short call sometime? I'd love to hear what surprised you about the first year. Thanks either way."
+  },
+  "leadership": {
+    "action": "In one sitting of under an hour, write short notes on the times you trained a colleague, supervised a CF or student, and built a program or workflow. Write down who it helped and what changed.",
+    "message": "Hi [Name], I'm an SLP with [X years] in [your setting], and I saw you moved from clinical work into rehab management. I've supervised CFs and built a few workflows from scratch, and leadership is the direction I want to take next. Would you be open to a 15 minute call sometime this month? I'd like to hear what surprised you about the first year. Thanks either way."
+  },
+  "liaison-ur": {
+    "action": "Read two Clinical Liaison postings and two Utilization Review postings, highlighting every duty you've already done (authorizations and appeals count).",
+    "message": "Hi [Name], I'm an SLP with [X years] in [your setting] and I'm looking seriously at clinical liaison work. I noticed you made that move yourself. A lot of my job has been insurance authorizations and appeals, plus getting hesitant families on board with a plan, and I'm trying to figure out how that carries over. Would you be open to a 15-minute call sometime in the next few weeks? Totally fine if not, I know how full calendars get."
+  },
+  "project-management": {
+    "action": "Write a one-page project story for the workflow or program you built from scratch: the problem, the people involved, what you designed and the result.",
+    "message": "Hi [Name], I'm an SLP in [your setting] and I saw you moved from clinical work into project management. That's the direction I'm heading. I've built a workflow from scratch and helped roll out our documentation system, and that's the work I enjoy most. Would you be open to a 15-minute call sometime in the next few weeks? I'd love to hear how you described your clinical experience when you applied. Thanks either way."
+  },
+  "research-coordinator": {
+    "action": "Spend 30 minutes on the job board of the nearest university or academic medical center, search 'research coordinator', and save three postings. Highlight every duty you've already done in some form, such as tracking data, keeping documentation audit-ready or running a schedule.",
+    "message": "Hi [Name], I'm an SLP in [your setting] and I came across your profile while looking at research coordinator roles. I've built workflows and tracked outcome data on my own time, and I'm trying to work out whether coordination is a good next step for someone like me. Would you be open to a 15-minute call sometime in the next few weeks? I'd mostly love to hear what your first year looked like. No worries at all if you're busy."
+  },
+  "sales-bd": {
+    "action": "Spend 20 minutes on the careers pages of Lingraphica, Tobii Dynavox and PRC-Saltillo. Save one Clinical Specialist posting and highlight every line that describes something you've already done with AAC.",
+    "message": "Hi [Name], I'm an SLP in [your setting] and I've done a lot of AAC trials and device selection. I saw you moved from clinical work into your role at your company, and that's the direction I'm trying to go. Would you be open to a 15-minute call sometime? I'd love to hear what the day-to-day is really like and what helped you get hired. No pressure at all if you're swamped."
+  }
+}

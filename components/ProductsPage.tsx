@@ -14,8 +14,7 @@ export default function ProductsPage() {
     <PageShell>
       <div style={{ maxWidth: 640, margin: "0 auto" }}>
         {SALE.on && <div style={{ display: "inline-block", fontSize: 12, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--accent)", background: "var(--accent-bg-subtle)", borderRadius: 999, padding: "4px 12px", marginBottom: 12 }}>Sale &middot; {SALE.note}</div>}
-        <h1 style={{ ...S.h1, marginBottom: 8 }}>{SALE.on ? `Every tool is $${SALE.price}` : "The tools"}</h1>
-        <p style={{ ...S.p, fontSize: 17, marginBottom: 6 }}>Find clarity on your next steps with real career paths: twenty documented ones, with what each pays and how long the move takes.</p>
+        <h1 style={{ ...S.h1, marginBottom: 8 }}>{SALE.on ? `Every tool is $${SALE.price}` : "Career tools"}</h1>
         {SALE.on && <p style={{ ...S.p, color: "var(--muted)", marginBottom: 22 }}>Usually ${LIST.report}, ${LIST.ground} and ${LIST.suite}. One payment each, no subscription, and a thirty-day refund by replying to one email.</p>}
         <ProductMenu
           order={["report", "suite", "ground"]}
