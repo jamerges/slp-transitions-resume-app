@@ -166,5 +166,5 @@ export function comparison(orders: Order[], quiz: Quiz[]) {
     Math.min(a.products[0].count, b.products[0].count) < 10
       ? "Pivot Report volume is low. Keep the $9 price steady and collect more orders before judging the previews."
       : "Compare report offer views, sample opens and checkout redirects in GA4 before changing price.";
-  return { summary, rows, caution };
+  return { summary, rows, caution, analyticsNotes: [] as string[] };
 }

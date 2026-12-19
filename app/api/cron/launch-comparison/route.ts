@@ -1,3 +1,4 @@
+import { analytics } from "@/lib/launch-analytics";
 import Stripe from "stripe";
 import { storage } from "@/lib/jobs-store";
 import { completionsBetween } from "@/lib/quiz-log";
@@ -13,7 +14,7 @@ import {
 
 export const maxDuration = 180;
 
-async function collect() {
+async function collect(req: Request) {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key || !/^(sk|rk)_live_/.test(key))
     throw Error("Live Stripe unavailable");
@@ -62,7 +63,20 @@ async function collect() {
     });
   }
   const quiz = await completionsBetween(START * 1000, END * 1000 - 1);
-  return comparison(orders, quiz);
+  const report = comparison(orders, quiz);
+  const ga = await analytics(req);
+  report.rows.push(...ga.rows);
+  report.analyticsNotes = ga.notes;
+  if (Date.now() / 1000 < END)
+    console.log(
+      "GA4 rehearsal",
+      JSON.stringify(
+        ga.rows
+          .filter(([label]) => /Sessions|Preview|Lost/.test(label))
+          .slice(0, 4),
+      ),
+    );
+  return report;
 }
 
 export async function GET(req: Request) {
@@ -76,7 +90,7 @@ export async function GET(req: Request) {
   if (await db.get(KEY + ":sent")) return Response.json({ alreadySent: true });
   try {
     if (now < END) {
-      const report = await collect();
+      const report = await collect(req);
       console.log(
         "Launch comparison rehearsal",
         report.rows.slice(0, 5).map(([metric, before]) => [metric, before]),
@@ -88,7 +102,7 @@ export async function GET(req: Request) {
     }
     let report = await db.get<ReturnType<typeof comparison>>(KEY);
     if (!report) {
-      const fresh = await collect();
+      const fresh = await collect(req);
       await db.set(KEY, fresh, { nx: true, ex: 7 * DAY });
       report = await db.get<ReturnType<typeof comparison>>(KEY);
       if (!report) throw Error("Cannot persist comparison");

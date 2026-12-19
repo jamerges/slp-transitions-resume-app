@@ -1092,9 +1092,10 @@ export async function sendLaunchComparison(report:ReturnType<typeof import("./la
  const subject="SLP Transitions · Two-week conversion and revenue comparison";
  const windows="Before covers Dec 5–19, 2026. After covers Dec 19, 2026–Jan 2, 2027. Both start and end at noon Pacific, excluding the ending instant.";
  const notes=[
+   ...(report?.analyticsNotes || []),
    "Quiz rates count unique quiz emails from the first seven days of each period and same-email purchases within the next seven days. Different addresses and repeat quizzes can affect matching.",
    "Checkout rates count live, positive-value Stripe sessions that paid by the end of their period. Sales use payment dates and actual USD amounts after discounts. Refunds are as of the check. A dash means no denominator. Changes in rates are in percentage points (pp).",
-   "Several changes launched together. The baseline includes the morning rollout on Dec 19. Holiday traffic and the shorter refund window for newer orders may affect results. This comparison cannot isolate the previews or attribute sales to individual clicks. GA4 visits and sample opens aren’t included."
+   "Several changes launched together. The baseline includes the morning rollout on Dec 19. Holiday traffic and the shorter refund window for newer orders may affect results. This comparison cannot isolate the previews or attribute sales to individual clicks."
  ];
  const header=["Metric","Before","After","Change"];
  const table=report?[header,...report.rows]:[];

@@ -86,6 +86,44 @@ const sale = {
     latest_charge: { paid: true, amount_refunded: 0, created: CUT + 1 },
   },
 };
+const ga = load("lib/launch-analytics.ts");
+let blocked = false;
+global.fetch = async (url, options) => {
+  const body = JSON.parse(options.body);
+  if (url.includes("sts.googleapis"))
+    return Response.json({ access_token: "short" });
+  if (url.includes("iamcredentials"))
+    return Response.json({ accessToken: "analytics" });
+  if (url.endsWith(":runFunnelReport"))
+    return Response.json({
+      funnelTable: {
+        dimensionHeaders: [{ name: "funnelStepName" }],
+        metricHeaders: [{ name: "activeUsers" }],
+        rows: body.funnel.steps.map(({ name }, i) => ({
+          dimensionValues: [{ value: i + 1 + ". " + name }],
+          metricValues: [{ value: String(100 - i * 10) }],
+        })),
+      },
+    });
+  if (body.dimensions)
+    return Response.json(
+      blocked
+        ? { metadata: { subjectToThresholding: true }, rows: [] }
+        : {
+            rows: [
+              {
+                dimensionValues: [{ value: "report_sample_open" }],
+                metricValues: [{ value: "12" }, { value: "19" }],
+              },
+            ],
+          },
+    );
+  return Response.json({
+    rows: [
+      { metricValues: [{ value: "250" }, { value: "300" }, { value: "500" }] },
+    ],
+  });
+};
 const { GET } = load("app/api/cron/launch-comparison/route.ts", {
   stripe: class {
     checkout = {
@@ -102,9 +140,10 @@ const { GET } = load("app/api/cron/launch-comparison/route.ts", {
   "@/lib/quiz-log": { completionsBetween: async () => quiz },
   "@/lib/email": email,
   "@/lib/launch-comparison": stats,
+  "@/lib/launch-analytics": ga,
 });
 const req = new Request("https://example.org/", {
-  headers: { authorization: "Bearer test" },
+  headers: { authorization: "Bearer test", "x-vercel-oidc-token": "fixture" },
 });
 (async () => {
   assert.equal((await GET(new Request(req.url))).status, 401);
@@ -120,6 +159,23 @@ const req = new Request("https://example.org/", {
   assert.equal(sent[0].options.idempotencyKey, stats.KEY);
   assert.match(sent[0].message.text, /1\/2 \(50.0%\)/);
   assert.ok(!JSON.stringify(sent).includes(buyer));
+  assert.match(sent[0].message.text, /Preview openers · users . — . 12/);
+  assert.match(sent[0].message.html, /Preview opens incl. repeats.*19/);
+  assert.match(
+    sent[0].message.text,
+    /Largest loss by count was Question 1 → First answer/,
+  );
+  blocked = true;
+  assert.equal(
+    (await ga.analytics(req)).rows.find((r) =>
+      r[0].startsWith("Preview openers"),
+    )[2],
+    "Unavailable",
+  );
+  global.fetch = async () => {
+    throw Error("offline");
+  };
+  assert.match((await ga.analytics(req)).notes[0], /unavailable/);
   keys.clear();
   Date.now = () => (END + 365 * DAY) * 1000;
   assert.equal((await (await GET(req)).json()).expired, true);
