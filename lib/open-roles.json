@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-01",
-  "scanned": 1159,
+  "generated": "2026-12-19",
+  "scanned": 1050,
   "paths": [
     {
       "slug": "customer-success",
@@ -49,161 +49,17 @@
   ],
   "roles": [
     {
-      "company": "Wiley",
-      "title": "Trainer",
-      "location": "St Louis Park, MN, USA",
-      "url": "https://wiley.wd1.myworkdayjobs.com/en-US/Wiley_Careers/job/St-Louis-Park-MN-USA/Trainer_R2601601-1",
-      "remote": false,
-      "path": "clinical-educator"
-    },
-    {
-      "company": "Avive",
-      "title": "Account Manager (Indiana)",
-      "location": "Indiana",
-      "url": "https://jobs.lever.co/AviveSolutions/fc77c729-7fed-445b-9362-15b4a3f445f0",
-      "remote": false,
-      "path": "customer-success"
-    },
-    {
-      "company": "Canvas Medical",
-      "title": "Implementation Manager",
-      "location": "Fully Remote",
-      "url": "https://jobs.ashbyhq.com/canvas-medical/9fbfc7a5-0e72-44b2-ae3e-b1447d42dca4",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Canvas Medical",
-      "title": "Solutions Consultant",
-      "location": "Fully Remote",
-      "url": "https://jobs.ashbyhq.com/canvas-medical/a511d7b6-1dd6-45c3-90d8-faa2e45e40c3",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Go Guardian",
-      "title": "Channel Account Manager - Northeast",
-      "location": "United States",
-      "url": "https://job-boards.greenhouse.io/goguardian/jobs/4728979006",
-      "remote": false,
-      "path": "customer-success"
-    },
-    {
-      "company": "Go Guardian",
-      "title": "Channel Account Manager - Southeast",
-      "location": "United States",
-      "url": "https://job-boards.greenhouse.io/goguardian/jobs/4728983006",
-      "remote": false,
-      "path": "customer-success"
-    },
-    {
-      "company": "Go Guardian",
-      "title": "Customer Success Manager - Foundation - West",
-      "location": "United States",
-      "url": "https://job-boards.greenhouse.io/goguardian/jobs/4729226006",
-      "remote": false,
-      "path": "customer-success"
-    },
-    {
-      "company": "Handshake",
-      "title": "Enterprise Account Manager",
-      "location": "New York, NY",
-      "url": "https://jobs.ashbyhq.com/handshake/a94b9f88-8916-4dc4-967f-33b08e33bf3a",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Handshake",
-      "title": "Enterprise Account Manager",
-      "location": "Remote (USA)",
-      "url": "https://jobs.ashbyhq.com/handshake/d429eac7-e37e-480e-9aae-10e473f3526c",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Handshake",
-      "title": "Enterprise Customer Success Manager",
-      "location": "San Francisco, CA",
-      "url": "https://jobs.ashbyhq.com/handshake/a4d765fd-567b-4d27-b614-a2735af19f0a",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Handshake",
-      "title": "Enterprise Customer Success Manager",
-      "location": "Remote (USA)",
-      "url": "https://jobs.ashbyhq.com/handshake/a9f89a81-db49-491a-a4ce-35b85b7f4b7f",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Handshake",
-      "title": "Enterprise Implementation Manager",
-      "location": "San Francisco, CA",
-      "url": "https://jobs.ashbyhq.com/handshake/b046387a-0f77-4c50-a19e-711b4cb29bc1",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Handshake",
-      "title": "Manager, Scaled Customer Success",
-      "location": "New York, NY",
-      "url": "https://jobs.ashbyhq.com/handshake/66024b3f-179a-4c5d-8bac-a723859eddff",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Handshake",
-      "title": "Strategic Customer Success Manager, Federal",
-      "location": "Remote (USA)",
-      "url": "https://jobs.ashbyhq.com/handshake/a1e2aef1-666c-4c0e-9cec-70bbd3392b6d",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Handshake",
-      "title": "Strategic Customer Success Manager, Federal",
-      "location": "New York, NY",
-      "url": "https://jobs.ashbyhq.com/handshake/45b712a7-9b9b-4c4d-bc63-99cfb12d65ba",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Hinge Health",
-      "title": "Client Success Manager",
-      "location": "Remote US",
-      "url": "https://jobs.ashbyhq.com/hinge-health/c549b55d-267d-444a-a41b-2744394c7139",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Hinge Health",
-      "title": "Client Success Manager- Mid Market",
-      "location": "Remote US",
-      "url": "https://jobs.ashbyhq.com/hinge-health/cf408381-241a-4e65-aa8a-3c6ca1da2d33",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "LearnUpon",
-      "title": "Customer Success Manager, Mid-Market",
-      "location": "Salt Lake City",
-      "url": "https://job-boards.greenhouse.io/learnupon/jobs/8096434002",
-      "remote": false,
-      "path": "customer-success"
-    },
-    {
-      "company": "PointClickCare",
-      "title": "(US) Customer Success Manager - Great Lakes",
-      "location": "Remote, USA",
-      "url": "https://jobs.lever.co/pointclickcare/428d6f80-dfba-46be-b1a8-86a227bc0bc0",
+      "company": "Omada Health",
+      "title": "Customer Success Manager - Mid Market",
+      "location": "Remote US · Some travel · 2+ years of relevant experience",
+      "url": "https://job-boards.greenhouse.io/omadahealth/jobs/8435153",
       "remote": true,
       "path": "customer-success"
     },
     {
       "company": "Prompt Health",
       "title": "Associate Client Success Manager",
-      "location": "Remote",
+      "location": "Remote · Outpatient PT clinic experience and Excel required",
       "url": "https://jobs.ashbyhq.com/Prompt/f4f32175-475c-4065-93df-4e8c86b59a4d",
       "remote": true,
       "path": "customer-success"
@@ -211,95 +67,31 @@
     {
       "company": "Prompt Health",
       "title": "Enterprise Client Success Manager",
-      "location": "Remote",
+      "location": "Remote · Up to 20% travel · Outpatient front office and advanced Excel",
       "url": "https://jobs.ashbyhq.com/Prompt/4dcec854-1c54-4f08-b883-6ceea53c9dcc",
       "remote": true,
       "path": "customer-success"
     },
     {
-      "company": "Raintree Systems",
-      "title": "Manager, Professional Services (Clinical  & Front Office Implementation)",
-      "location": "United States - Remote",
-      "url": "https://jobs.ashbyhq.com/raintree-systems/6366b5e9-07da-49fe-9527-3ef740717c25",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Raintree Systems",
-      "title": "Project Manager (EHR Implementations/Healthcare IT/HL7)",
-      "location": "United States - Remote",
-      "url": "https://jobs.ashbyhq.com/raintree-systems/04a7867b-48d9-4a36-8c78-74ef6e612d37",
-      "remote": true,
-      "path": "customer-success"
-    },
-    {
-      "company": "Raintree Systems",
-      "title": "RCM Implementation Consultant - EHR/SaaS/Healthcare IT/PT",
-      "location": "United States - Remote",
-      "url": "https://jobs.ashbyhq.com/raintree-systems/3bfe54b0-6086-484d-b08a-20cb2bae6b8a",
+      "company": "Prompt Health",
+      "title": "RCM Client Success Manager",
+      "location": "Remote · Active PT, OT or SLP license and outpatient experience",
+      "url": "https://jobs.ashbyhq.com/Prompt/cc81ddb2-5080-4f63-a4aa-3d43befc0fc6",
       "remote": true,
       "path": "customer-success"
     },
     {
       "company": "WellSky",
       "title": "Implementation Services Consultant II",
-      "location": "Overland Park, KS",
+      "location": "Overland Park, KS · On-site · Up to 25% travel",
       "url": "https://wellsky.wd1.myworkdayjobs.com/en-US/WellSkyCareers/job/Overland-Park-KS/Implementation-Services-Consultant-II_JR5399",
       "remote": false,
       "path": "customer-success"
     },
     {
-      "company": "Wiley",
-      "title": "Account Manager, Assessments",
-      "location": "St Louis Park, MN, USA",
-      "url": "https://wiley.wd1.myworkdayjobs.com/en-US/Wiley_Careers/job/St-Louis-Park-MN-USA/Account-Manager--Assessments_R2601603",
-      "remote": false,
-      "path": "customer-success"
-    },
-    {
-      "company": "Shirley Ryan AbilityLab",
-      "title": "Manager, Payor Analytics & Reimbursement",
-      "location": "Chicago, IL",
-      "url": "https://sralab.wd1.myworkdayjobs.com/en-US/SRAlabCareers/job/Chicago-IL/Manager--Reimbursement---Payor-Analytics_JR-1064092-1",
-      "remote": false,
-      "path": "data-analysis"
-    },
-    {
-      "company": "Virta Health",
-      "title": "Data Analyst, Commercial Analytics",
-      "location": "Remote",
-      "url": "https://jobs.ashbyhq.com/virtahealth/299542f8-4476-448d-883d-df8bbff5e252",
-      "remote": true,
-      "path": "data-analysis"
-    },
-    {
-      "company": "Intermountain Health",
-      "title": "Application Analyst Home Health and Hospice",
-      "location": "Peaks Regional Office",
-      "url": "https://imh.wd108.myworkdayjobs.com/en-US/IntermountainCareers/job/Peaks-Regional-Office/Application-Analyst-Home-Health-and-Hospice_R189831-1",
-      "remote": false,
-      "path": "informatics"
-    },
-    {
-      "company": "Intermountain Health",
-      "title": "Application Analyst Hospital Billing and Claims",
-      "location": "Peaks Regional Office",
-      "url": "https://imh.wd108.myworkdayjobs.com/en-US/IntermountainCareers/job/Peaks-Regional-Office/Application-Analyst-Hospital-Billing-and-Claims_R189833",
-      "remote": false,
-      "path": "informatics"
-    },
-    {
-      "company": "Included Health",
-      "title": "Clinical Training Specialist",
-      "location": "Remote",
-      "url": "https://jobs.lever.co/includedhealth/ebbbe036-c260-477b-88bb-104650f9bd66",
-      "remote": true,
-      "path": "instructional-design"
-    },
-    {
       "company": "Talkiatry",
       "title": "Referral, Patient Care Coordinator",
-      "location": "Remote",
+      "location": "Remote US · Eastern time shifts · Referral or intake experience",
       "url": "https://jobs.ashbyhq.com/talkiatry/706d19e2-cbeb-46d4-b765-e98627f1c473",
       "remote": true,
       "path": "liaison-ur"
@@ -307,49 +99,49 @@
     {
       "company": "Talkiatry",
       "title": "Service Agent, Patient Care Coordinator",
-      "location": "Remote",
+      "location": "Remote US · Eastern time shifts · Scheduling and customer service",
       "url": "https://jobs.ashbyhq.com/talkiatry/700e4891-98a0-4915-ae8b-99a50365b93f",
       "remote": true,
       "path": "liaison-ur"
     },
     {
-      "company": "Omada Health",
-      "title": "Program Manager, Performance Improvement",
-      "location": "Remote, USA",
-      "url": "https://job-boards.greenhouse.io/omadahealth/jobs/8346869",
-      "remote": true,
-      "path": "project-management"
+      "company": "Wiley",
+      "title": "Trainer",
+      "location": "St. Louis Park, MN (hybrid) or FL (remote) · 4 years of training experience",
+      "url": "https://wiley.wd1.myworkdayjobs.com/en-US/Wiley_Careers/job/St-Louis-Park-MN-USA/Trainer_R2601601-1",
+      "remote": false,
+      "path": "clinical-educator"
     },
     {
-      "company": "Newsela",
-      "title": "Sales Representative, SMB (Remote, US)",
-      "location": "Remote - US",
-      "url": "https://job-boards.greenhouse.io/newsela/jobs/8393124",
-      "remote": true,
-      "path": "sales-bd"
-    },
-    {
-      "company": "Osmind",
-      "title": "Founding Business Development Representative",
-      "location": "United States",
-      "url": "https://jobs.lever.co/Osmind/934adf03-4f0e-4b9f-9e4d-40dee26faf40",
+      "company": "Tobii Dynavox",
+      "title": "Solutions Consultant, Florida Gulf Coast",
+      "location": "Florida Gulf Coast · Field sales · 50%+ travel",
+      "url": "https://us.wd103.myworkdayjobs.com/Tobii_Dynavox/job/Remote-US-FL/Solutions-Consultant--Florida-Gulf-Coast_JR101217",
       "remote": false,
       "path": "sales-bd"
     },
     {
-      "company": "Prompt Health",
-      "title": "Business Development Representative (BDR) - PT/Chiropractic EMR Specialist",
-      "location": "Remote",
-      "url": "https://jobs.ashbyhq.com/Prompt/0ec82915-0986-4f86-8646-4a70d648ab8a",
-      "remote": true,
+      "company": "Tobii Dynavox",
+      "title": "Solutions Consultant, Indiana North",
+      "location": "Northern Indiana · Field sales · 50%+ travel",
+      "url": "https://us.wd103.myworkdayjobs.com/Tobii_Dynavox/job/Remote-US-IN/Solutions-Consultant--Indiana-North_JR101238",
+      "remote": false,
       "path": "sales-bd"
     },
     {
-      "company": "Prompt Health",
-      "title": "Business Development Representative- Hybrid",
-      "location": "Hoboken,NJ",
-      "url": "https://jobs.ashbyhq.com/Prompt/9899c9d1-8195-4a79-b772-6e689430e48f",
-      "remote": true,
+      "company": "Tobii Dynavox",
+      "title": "Solutions Consultant, Kansas City",
+      "location": "Kansas City, MO · Field sales · Frequent travel",
+      "url": "https://us.wd103.myworkdayjobs.com/Tobii_Dynavox/job/Remote-US-MO/Solutions-Consultant--Kansas-City_JR101109",
+      "remote": false,
+      "path": "sales-bd"
+    },
+    {
+      "company": "Tobii Dynavox",
+      "title": "Solutions Consultant, WA East / ID North",
+      "location": "Eastern WA and northern ID · Field sales · Extensive travel",
+      "url": "https://us.wd103.myworkdayjobs.com/Tobii_Dynavox/job/Remote-US-WA/Solutions-Consultant--WA-East---ID-North_JR101102-1",
+      "remote": false,
       "path": "sales-bd"
     }
   ]
