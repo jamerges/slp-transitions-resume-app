@@ -33,6 +33,7 @@ const original = JSON.parse(
 const drafts = [];
 const ownerMail = [];
 function load(id) {
+  if (id === "node:crypto") return require(id);
   if (id === "resend")
     return {
       Resend: class {
@@ -80,6 +81,9 @@ scanner.scan = async () => ({
   closed: new Set([scanner.identity(original.roles[0].url)]),
   failures: 1,
   missing: [],
+  descriptions: new Map([
+    [scanner.identity(job.url), "Test employer description"],
+  ]),
   candidates: [job],
 });
 const { jobs } = load("./jobs-run");
@@ -115,6 +119,14 @@ const req = new Request("https://example.org", {
   await Promise.all([jobs(req), jobs(req)]);
   assert.equal(drafts.length, 1);
   assert.equal(keys.get("jobs:public:v1").roles.length, 12);
+  assert.equal(
+    keys.get(load("./jobs-store").postingKey(job.url)).text,
+    "Test employer description",
+  );
+  assert.equal(
+    keys.get("jobs:public:v1").roles.find((r) => r.url === job.url).fit,
+    job.fit,
+  );
   assert.ok(keys.get("jobs:public:v1").roles.some((j) => j.url === job.url));
   assert.ok(
     !keys

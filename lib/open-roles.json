@@ -51,66 +51,84 @@
     {
       "company": "Omada Health",
       "title": "Customer Success Manager - Mid Market",
-      "location": "Remote US · Some travel · 2+ years of relevant experience",
+      "location": "Remote US",
       "url": "https://job-boards.greenhouse.io/omadahealth/jobs/8435153",
       "remote": true,
-      "path": "customer-success"
+      "path": "customer-success",
+      "fit": "If you launched a program across clinics, show how you trained staff and used outcomes to improve adoption.",
+      "caveat": "Two years of relevant experience and some client travel. The pay range includes commission.",
+      "pay": "$109,800–$146,900 on target"
     },
     {
       "company": "Prompt Health",
       "title": "Associate Client Success Manager",
-      "location": "Remote · Outpatient PT clinic experience and Excel required",
+      "location": "Remote",
       "url": "https://jobs.ashbyhq.com/Prompt/f4f32175-475c-4065-93df-4e8c86b59a4d",
       "remote": true,
-      "path": "customer-success"
+      "path": "customer-success",
+      "fit": "If you’ve taught clinicians a new documentation system, you’ve already helped a team adopt software.",
+      "caveat": "Requires outpatient physical therapy clinic experience and Excel skills."
     },
     {
       "company": "Prompt Health",
       "title": "Enterprise Client Success Manager",
-      "location": "Remote · Up to 20% travel · Outpatient front office and advanced Excel",
+      "location": "Remote",
       "url": "https://jobs.ashbyhq.com/Prompt/4dcec854-1c54-4f08-b883-6ceea53c9dcc",
       "remote": true,
-      "path": "customer-success"
+      "path": "customer-success",
+      "fit": "Coordinating intake, scheduling and billing across teams can translate to supporting large clinic groups.",
+      "caveat": "You’ll need outpatient front-office experience and strong Excel skills. Travel up to 20%."
     },
     {
       "company": "Prompt Health",
       "title": "RCM Client Success Manager",
-      "location": "Remote · Active PT, OT or SLP license and outpatient experience",
+      "location": "Remote",
       "url": "https://jobs.ashbyhq.com/Prompt/cc81ddb2-5080-4f63-a4aa-3d43befc0fc6",
       "remote": true,
-      "path": "customer-success"
+      "path": "customer-success",
+      "fit": "If you’ve worked through denials or authorizations, you can help clinics spot where claims get stuck.",
+      "caveat": "Requires an active SLP, OT or PT license and outpatient experience. Prompt offers billing training for strong clinical candidates."
     },
     {
       "company": "WellSky",
       "title": "Implementation Services Consultant II",
-      "location": "Overland Park, KS · On-site · Up to 25% travel",
+      "location": "Overland Park, KS",
       "url": "https://wellsky.wd1.myworkdayjobs.com/en-US/WellSkyCareers/job/Overland-Park-KS/Implementation-Services-Consultant-II_JR5399",
       "remote": false,
-      "path": "customer-success"
+      "path": "customer-success",
+      "fit": "Walk through an EHR rollout you supported, from mapping a clinic workflow to training the team.",
+      "caveat": "On site in Kansas with up to 25% travel. Requires two to four years of relevant experience."
     },
     {
       "company": "Talkiatry",
       "title": "Referral, Patient Care Coordinator",
-      "location": "Remote US · Eastern time shifts · Referral or intake experience",
+      "location": "Remote US",
       "url": "https://jobs.ashbyhq.com/talkiatry/706d19e2-cbeb-46d4-b765-e98627f1c473",
       "remote": true,
-      "path": "liaison-ur"
+      "path": "liaison-ur",
+      "fit": "Closing the loop between referring providers and families is central to this intake role.",
+      "caveat": "Eastern time shifts. Look for one to three years of coordination, intake or referral experience."
     },
     {
       "company": "Talkiatry",
       "title": "Service Agent, Patient Care Coordinator",
-      "location": "Remote US · Eastern time shifts · Scheduling and customer service",
+      "location": "Remote US",
       "url": "https://jobs.ashbyhq.com/talkiatry/700e4891-98a0-4915-ae8b-99a50365b93f",
       "remote": true,
-      "path": "liaison-ur"
+      "path": "liaison-ur",
+      "fit": "Explaining next steps to families and resolving scheduling issues both transfer to patient support.",
+      "caveat": "Eastern time shifts. Be ready to discuss scheduling and customer service experience."
     },
     {
       "company": "Wiley",
       "title": "Trainer",
-      "location": "St. Louis Park, MN (hybrid) or FL (remote) · 4 years of training experience",
+      "location": "Hybrid in St. Louis Park, MN or remote in FL",
       "url": "https://wiley.wd1.myworkdayjobs.com/en-US/Wiley_Careers/job/St-Louis-Park-MN-USA/Trainer_R2601601-1",
       "remote": false,
-      "path": "clinical-educator"
+      "path": "clinical-educator",
+      "fit": "Think of a virtual workshop where you taught colleagues how to use new software.",
+      "caveat": "Requires four years delivering training, including two years online, plus software training experience.",
+      "pay": "$64,300–$89,767"
     },
     {
       "company": "Tobii Dynavox",
@@ -118,7 +136,9 @@
       "location": "Florida Gulf Coast · Field sales · 50%+ travel",
       "url": "https://us.wd103.myworkdayjobs.com/Tobii_Dynavox/job/Remote-US-FL/Solutions-Consultant--Florida-Gulf-Coast_JR101217",
       "remote": false,
-      "path": "sales-bd"
+      "path": "sales-bd",
+      "fit": "Think of a family you helped navigate AAC funding. That experience can help you explain a purchase to a new customer.",
+      "caveat": "You must live in Pensacola, Crestview, Destin, Panama City or Tallahassee."
     },
     {
       "company": "Tobii Dynavox",
@@ -126,7 +146,9 @@
       "location": "Northern Indiana · Field sales · 50%+ travel",
       "url": "https://us.wd103.myworkdayjobs.com/Tobii_Dynavox/job/Remote-US-IN/Solutions-Consultant--Indiana-North_JR101238",
       "remote": false,
-      "path": "sales-bd"
+      "path": "sales-bd",
+      "fit": "If you’ve coached teachers through a device trial, explain how you helped them keep using it after you left.",
+      "caveat": "You must live in or near Fort Wayne, Michigan City, Warsaw, South Bend or Valparaiso."
     },
     {
       "company": "Tobii Dynavox",
@@ -134,7 +156,9 @@
       "location": "Kansas City, MO · Field sales · Frequent travel",
       "url": "https://us.wd103.myworkdayjobs.com/Tobii_Dynavox/job/Remote-US-MO/Solutions-Consultant--Kansas-City_JR101109",
       "remote": false,
-      "path": "sales-bd"
+      "path": "sales-bd",
+      "fit": "If you’ve worked with multiple clinics or school teams, describe how you built relationships and followed up on referrals.",
+      "caveat": "Local residency and a sales quota are part of the job. Kansas City, Missouri, is preferred. The posting requires proof of COVID-19 vaccination."
     },
     {
       "company": "Tobii Dynavox",
@@ -142,7 +166,10 @@
       "location": "Eastern WA and northern ID · Field sales · Extensive travel",
       "url": "https://us.wd103.myworkdayjobs.com/Tobii_Dynavox/job/Remote-US-WA/Solutions-Consultant--WA-East---ID-North_JR101102-1",
       "remote": false,
-      "path": "sales-bd"
+      "path": "sales-bd",
+      "fit": "An in-service you led for an AAC team could be a strong example of a product demonstration.",
+      "caveat": "You must live in the territory and meet sales goals. The employer lists proof of COVID-19 vaccination as a requirement.",
+      "pay": "$70,000 a year plus commission and incentives"
     }
   ]
 }

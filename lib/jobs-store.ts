@@ -1,5 +1,10 @@
+import { createHash } from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { ROLES, GENERATED, type Role } from "./open-roles";
+
+export const postingId = (url: string) =>
+  createHash("sha256").update(url).digest("hex").slice(0, 24);
+export const postingKey = (url: string) => "jobs:description:" + postingId(url);
 
 export const BOARD = "jobs:public:v1";
 export type Board = { generated: string; roles: Role[] };
@@ -23,5 +28,9 @@ export async function currentBoard(strict = false) {
     data && data.generated >= GENERATED
       ? data
       : { generated: GENERATED, roles: ROLES };
-  return { ...board, date: new Date(board.generated + "T12:00:00Z") };
+  return {
+    ...board,
+    roles: board.roles.map((r) => ({ ...r, fitId: postingId(r.url) })),
+    date: new Date(board.generated + "T12:00:00Z"),
+  };
 }

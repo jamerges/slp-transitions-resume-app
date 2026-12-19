@@ -144,9 +144,13 @@ function DeliverablesGraphic() {
   );
 }
 
-export default function SLPCareerSuite() {
+type BoardPosting = {
+  company:string; title:string; description:string; url:string; target:string; path:string;
+};
+
+export default function SLPCareerSuite({posting}: {posting?: BoardPosting}) {
   const reducedMotion = useReducedMotion();
-  const [step, setStep] = useState<Step>(STEPS.WELCOME);
+  const [step, setStep] = useState<Step>(posting ? STEPS.RESUME : STEPS.WELCOME);
   const [inputMode, setInputMode] = useState<"upload" | "paste">("upload");
   const [resumeText, setResumeText] = useState("");
   // Numbers mined in course lesson 4.3 live in this browser's progress store.
@@ -169,15 +173,15 @@ export default function SLPCareerSuite() {
   const [reportIntent, setReportIntent] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [goals, setGoals] = useState<UserGoals>({
-    targetRoles: [],
+    targetRoles: posting ? [posting.target] : [],
     targetIndustries: [],
     workPreferences: [],
     topSkills: "",
     whyLeaving: "",
   });
-  const [jobDesc, setJobDesc] = useState("");
-  const [jobTitle, setJobTitle] = useState("");
-  const [jobUrl, setJobUrl] = useState("");
+  const [jobDesc, setJobDesc] = useState(posting?.description || "");
+  const [jobTitle, setJobTitle] = useState(posting?.title || "");
+  const [jobUrl, setJobUrl] = useState(posting?.url || "");
   const [fetchingJob, setFetchingJob] = useState(false);
   const [jobFetchNote, setJobFetchNote] = useState<{ ok: boolean; msg: string } | null>(null);
   const [email, setEmail] = useState("");
@@ -216,6 +220,7 @@ export default function SLPCareerSuite() {
     let navType = "";
     try { navType = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type || ""; } catch { /* old browser */ }
     const fromStripe = params.get("canceled") === "1";
+    if (posting && !fromStripe) return;
     if (!fromStripe && navType !== "back_forward") return;
     if (fromStripe) window.history.replaceState({}, "", window.location.pathname);
     try {
@@ -290,6 +295,10 @@ export default function SLPCareerSuite() {
   // they just add the new job posting.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if (posting) {
+      track("job_fit_loaded", {item_id:posting.path, loaded:!!posting.description});
+      return;
+    }
     const continueId = params.get("continue");
     const quizPath = params.get("path");
 
@@ -510,12 +519,13 @@ export default function SLPCareerSuite() {
       const parsed = await resp.json();
       track("suite_preview_ready");
       setPreview(parsed);
+      if (posting) track("job_fit_preview", {item_id:posting.path});
       setPreviewNote(parsed.emailed ? "emailed" : null);
       setStep(STEPS.PREVIEW);
     } catch (err: any) {
       console.error(err);
       setError(`Preview failed: ${err.message}`);
-      setStep(STEPS.JOB);
+      setStep(posting ? STEPS.RESUME : STEPS.JOB);
     } finally { setLoading(false); }
   };
 
@@ -713,7 +723,25 @@ export default function SLPCareerSuite() {
 
   const renderResume = () => (
     <div style={S.wrap}>
-      <ProgressBar step={1} total={4} />
+      <ProgressBar step={1} total={posting ? 2 : 4} />
+      {posting && (
+        <Card highlight style={{marginBottom:22}}>
+          <div style={{fontSize:14,fontWeight:600,color:"var(--accent)"}}>{posting.company}</div>
+          <h1 style={{...S.h2,fontSize:25,margin:"6px 0 12px"}}>{posting.title}</h1>
+          {posting.description ? <>
+            <p style={{...S.p,marginBottom:12}}>We’ve loaded the posting. Add your résumé to see which requirements you meet, what’s missing and three rewritten bullets. Free, no card needed.</p>
+            <details>
+              <summary style={{cursor:"pointer",color:"var(--accent)",fontWeight:600}}>Review or edit the posting</summary>
+              <label style={{...S.label,marginTop:14}} htmlFor="fit-description">Job description</label>
+              <textarea id="fit-description" style={{...S.textarea,minHeight:220}} value={jobDesc} onChange={e=>setJobDesc(e.target.value)} />
+              <button style={S.btnOut} onClick={()=>setJobDesc(posting.description)}>Restore original</button>
+            </details>
+          </> : <p style={S.p}>We loaded the title and link. Open the original posting and paste its text below to check your fit.</p>}
+          <a href={posting.url} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",fontSize:14,marginTop:12,color:"var(--accent)"}}>View original posting ↗</a>
+          {!posting.description && <textarea aria-label="Job description" style={{...S.textarea,minHeight:180,marginTop:12}} value={jobDesc} onChange={e=>setJobDesc(e.target.value)} />}
+          {jobDesc.trim().length<50 && <p role="alert">Include at least 50 characters from the job posting to continue.</p>}
+        </Card>
+      )}
       {carriedFromQuiz && (
         <Card highlight style={{ marginBottom: 20 }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: "var(--accent)" }}>
@@ -724,7 +752,7 @@ export default function SLPCareerSuite() {
           </div>
         </Card>
       )}
-      <h2 style={S.h2}>Let's start with your résumé.</h2>
+      <h2 style={S.h2}>{posting ? "Add your résumé" : "Let's start with your résumé."}</h2>
       <ErrorBanner />
       <p style={S.p}>PDF, Word, or paste it in.</p>
       <p style={{ ...S.p, fontSize: 14 }}>Your file is sent to our server to extract the text. Remove patient and student identifiers before sharing. You can also leave out your home address, phone number and references. Keep the work examples and results.</p>
@@ -793,8 +821,10 @@ export default function SLPCareerSuite() {
       )}
 
       <div style={{ display: "flex", gap: 12 }}>
-        <button style={S.btnOut} onClick={() => setStep(STEPS.WELCOME)}>← Back</button>
-        <button style={{ ...S.btn, opacity: resumeText.length < 50 || parsing ? 0.4 : 1 }} disabled={resumeText.length < 50 || parsing} onClick={() => { setError(null); setStep(reportIntent ? STEPS.REPORT_INTAKE : STEPS.GOALS); }}>Continue →</button>
+        {posting ? <a href="/jobs" style={{...S.btnOut,textDecoration:"none"}}>← All jobs</a> : <button style={S.btnOut} onClick={() => setStep(STEPS.WELCOME)}>← Back</button>}
+        <button style={{...S.btn,opacity:resumeText.length<50 || parsing || (posting && jobDesc.trim().length<50) ? 0.4 : 1}}
+          disabled={resumeText.length<50 || parsing || (!!posting && jobDesc.trim().length<50)}
+          onClick={()=>{ setError(null); setStep(posting ? STEPS.EMAIL : reportIntent ? STEPS.REPORT_INTAKE : STEPS.GOALS); }}>Continue →</button>
       </div>
       {resumeText.length < 50 && !parsing && (
         <p style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 8 }}>Upload or paste your résumé to continue.</p>
@@ -1047,7 +1077,8 @@ export default function SLPCareerSuite() {
 
   const renderEmail = () => (
     <div style={S.wrap}>
-      <ProgressBar step={4} total={4} />
+      <ProgressBar step={posting ? 2 : 4} total={posting ? 2 : 4} />
+      {posting && <p style={S.p}>{jobTitle} · {posting.company}</p>}
       <h2 style={S.h2}>Where should we send your preview?</h2>
       <p style={S.p}>We'll email it with a link back, so you can pick it up later or on another device.</p>
       <div style={{ marginBottom: 24 }}>
@@ -1059,7 +1090,7 @@ export default function SLPCareerSuite() {
         </p>
       </div>
       <div style={{ display: "flex", gap: 12, marginBottom: 8 }}>
-        <button style={S.btnOut} onClick={() => setStep(STEPS.JOB)}>← Back</button>
+        <button style={S.btnOut} onClick={() => setStep(posting ? STEPS.RESUME : STEPS.JOB)}>← Back</button>
         <button style={{ ...S.btn, opacity: !EMAIL_OK.test(email.trim()) ? 0.4 : 1 }} disabled={!EMAIL_OK.test(email.trim())} onClick={generatePreview}>Generate my free preview →</button>
       </div>
       {!EMAIL_OK.test(email.trim()) && (

@@ -1,0 +1,101 @@
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(18px, 3.6vw, 28px);
+  box-shadow: 0 3px 6px #15362305;
+  overflow-wrap: anywhere;
+}
+.company {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-light);
+}
+.card h3 {
+  font:
+    500 clamp(22px, 3vw, 26px)/1.2 "Fraunces",
+    Georgia,
+    serif;
+  margin: 6px 0 10px;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.meta strong {
+  color: var(--accent);
+}
+.notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  margin: 20px 0;
+  padding-top: 18px;
+  border-top: 1px solid #e8e8df;
+}
+.notes h4 {
+  font-size: 14px;
+  color: var(--accent);
+  margin: 0 0 5px;
+}
+.notes div + div h4 {
+  color: #80521f;
+}
+.notes p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0;
+}
+.card footer {
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.card a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+  gap: 7px;
+}
+.card a.fit {
+  background: var(--accent);
+  color: white;
+  border-radius: 10px;
+  padding: 12px 19px;
+  font-size: 15px;
+  text-decoration: none;
+}
+.card a.fit:hover {
+  background: var(--accent-light);
+}
+.card a:focus-visible {
+  outline: 3px solid var(--accent-light);
+  outline-offset: 4px;
+}
+@media (max-width: 600px) {
+  .notes {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 16px 0 18px;
+    padding-top: 15px;
+  }
+  .card a {
+    width: 100%;
+  }
+  .card footer {
+    gap: 2px;
+  }
+  .card {
+    padding-bottom: 8px;
+  }
+}

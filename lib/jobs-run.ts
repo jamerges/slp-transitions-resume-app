@@ -1,4 +1,4 @@
-import { BOARD, currentBoard, storage } from "./jobs-store";
+import { BOARD, currentBoard, postingKey, storage } from "./jobs-store";
 import { identity, scan } from "./jobs-scan";
 import { review, type Picked } from "./jobs-review";
 import { campaigns, draft } from "./jobs-draft";
@@ -55,7 +55,9 @@ export async function jobs(req: Request, retry = false) {
     ...Object.keys(history).map(identity),
     ...(await db.smembers<string[]>("jobs:emailed")),
   ]);
-  const existing = new Map(previous.roles.map((j) => [identity(j.url), j]));
+  const existing = new Map<string, Role>(
+    previous.roles.map(({ fitId, ...j }) => [identity(j.url), j]),
+  );
   const pending = result.candidates.filter(
     (j) => !existing.has(identity(j.url)) || !seen.has(identity(j.url)),
   );
@@ -68,9 +70,8 @@ export async function jobs(req: Request, retry = false) {
     throw Error("Unexpected drop in job coverage");
   const board = new Map(existing);
   for (const j of removed) board.delete(identity(j.url));
-  for (const { company, title, url, location, path, remote } of matches) {
-    if (!board.has(identity(url)))
-      board.set(identity(url), { company, title, url, location, path, remote });
+  for (const match of matches) {
+    if (!board.has(identity(match.url))) board.set(identity(match.url), match);
   }
   const roles: Role[] = [...board.values()];
   const stats = {
@@ -84,7 +85,18 @@ export async function jobs(req: Request, retry = false) {
     shortlist: fresh.length,
   };
   if (!roles.length) throw Error("Empty board");
-  if (monday) await db.set(BOARD, { generated: date, roles });
+  if (monday) {
+    // Only publish the new cards after their employer text is available.
+    // Keep full descriptions out of board payloads and retain cached copies on feed outages.
+    await Promise.all(
+      roles.map(async (role) => {
+        const text = result.descriptions.get(identity(role.url));
+        if (text)
+          await db.set(postingKey(role.url), { text }, { ex: 60 * 86400 });
+      }),
+    );
+    await db.set(BOARD, { generated: date, roles });
+  }
   // A MailerLite outage must not prevent the board update.
   const list = await campaigns("?limit=100");
   if (!Array.isArray(list)) throw Error("Cannot verify existing campaigns");

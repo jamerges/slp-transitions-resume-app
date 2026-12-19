@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { track } from "@/lib/analytics";
+import JobCard from "./JobCard";
 import { S } from "./ui";
 
 import type { Role } from "@/lib/open-roles";
@@ -70,7 +70,7 @@ export default function OpenRoles({
   roles,
   paths,
 }: {
-  roles: Role[];
+  roles: (Role & { fitId:string })[];
   paths: { slug: string; label: string }[];
 }) {
   const [path, setPath] = useState<string | null>(null);
@@ -129,7 +129,7 @@ export default function OpenRoles({
   );
 
   const grouped = useMemo(() => {
-    const g: Record<string, Role[]> = {};
+    const g: Record<string, (Role & { fitId:string })[]> = {};
     for (const r of shown) (g[r.path] ||= []).push(r);
     return g;
   }, [shown]);
@@ -159,7 +159,7 @@ export default function OpenRoles({
         <button style={chip(!path)} onClick={() => setPath(null)}>
           All {prePath.length}
         </button>
-        {paths.map((p) => {
+        {paths.filter(p=>path===p.slug || roles.some(r=>r.path===p.slug)).map((p) => {
           const n = counts[p.slug] || 0;
           // A path with nothing in it right now stays visible but disabled,
           // so the row does not reshuffle under the cursor while typing.
@@ -167,6 +167,7 @@ export default function OpenRoles({
             <button
               key={p.slug}
               style={{ ...chip(path === p.slug, n === 0), cursor: n ? "pointer" : "default" }}
+              aria-pressed={path===p.slug}
               disabled={!n && path !== p.slug}
               onClick={() => setPath(path === p.slug ? null : p.slug)}
             >
@@ -174,7 +175,7 @@ export default function OpenRoles({
             </button>
           );
         })}
-        <button style={chip(remoteOnly)} onClick={() => setRemoteOnly(!remoteOnly)}>
+        <button aria-pressed={remoteOnly} style={chip(remoteOnly)} onClick={() => setRemoteOnly(!remoteOnly)}>
           Remote only
         </button>
       </div>
@@ -183,7 +184,7 @@ export default function OpenRoles({
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search a company, title, or state…"
+          aria-label="Search openings" placeholder="Search a company, title, or state…"
           style={{ ...S.input, paddingRight: 40 }}
         />
         {q && (
@@ -263,55 +264,8 @@ export default function OpenRoles({
                 </span>
               </a>
             </h2>
-            <p style={{fontSize:14,lineHeight:1.6,margin:"0 0 12px"}}>
-              {p.slug === "customer-success" && "Look for customer onboarding and training. Check whether the role also requires owning renewals. "}
-              {p.slug === "sales-bd" && "Check the sales quota, base pay and travel expectations. "}
-              Copy a posting, then <a href="/?from=jobs" style={{color:"var(--accent)", fontWeight:600}}
-                onClick={() => track("select_content", {content_type:"job_to_preview",item_id:p.slug})}>check your résumé against it for free</a>.
-            </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {grouped[p.slug].map((r) => (
-                <a key={r.url}
-                  onClick={() => track("select_content", { content_type: "employer_listing", item_id: p.slug })}
-                  href={r.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    alignItems: "baseline",
-                    gap: 8,
-                    padding: "11px 14px",
-                    border: "1px solid var(--border)",
-                    borderRadius: 9,
-                    background: "var(--card)",
-                    textDecoration: "none",
-                    color: "inherit",
-                  }}
-                >
-                  <span style={{ fontWeight: 600, fontSize: 14.5 }}>{r.company}</span>
-                  <span style={{ fontSize: 14.5, flexGrow: 1, minWidth: 0 }}>{r.title}</span>
-                  {/\b(senior|sr|director|enterprise|principal|lead)\b/i.test(r.title) && <span style={{fontSize:12}}>Check required experience</span>}
-                  {r.location && (
-                    <span style={{ fontSize: 12.5, color: "var(--muted)" }}>{r.location}</span>
-                  )}
-                  {r.remote && (
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        letterSpacing: "0.05em",
-                        color: "var(--accent)",
-                        background: "var(--accent-bg)",
-                        borderRadius: 4,
-                        padding: "2px 7px",
-                      }}
-                    >
-                      REMOTE
-                    </span>
-                  )}
-                </a>
-              ))}
+            <div style={{display:"grid",gap:16}}>
+              {grouped[p.slug].map(r=><JobCard key={r.url} role={r} />)}
             </div>
           </section>
         ))}

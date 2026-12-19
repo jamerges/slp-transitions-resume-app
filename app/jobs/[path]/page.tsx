@@ -1,3 +1,4 @@
+import JobCard from "@/components/JobCard";
 import { currentBoard } from "@/lib/jobs-store";
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
@@ -173,7 +174,7 @@ export default async function PathPage({
         Open {info.label} roles{roles.length ? ` (${roles.length})` : ""}
       </h2>
       <p style={{ fontSize: 13, color: "var(--muted)", marginBottom: 14 }}>
-        Updated {formatUpdated(GENERATED_AT)}. Each link goes straight to the company.
+        Updated {formatUpdated(GENERATED_AT)}. Check your fit for free or open the employer’s posting.
       </p>
 
       {roles.length === 0 ? (
@@ -186,48 +187,8 @@ export default async function PathPage({
           fit and set an alert.
         </p>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {roles.map((r) => (
-            <a
-              key={r.url}
-              href={r.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "baseline",
-                gap: 8,
-                padding: "11px 14px",
-                border: "1px solid var(--border)",
-                borderRadius: 9,
-                background: "var(--card)",
-                textDecoration: "none",
-                color: "inherit",
-              }}
-            >
-              <span style={{ fontWeight: 600, fontSize: 14.5 }}>{r.company}</span>
-              <span style={{ fontSize: 14.5, flexGrow: 1, minWidth: 0 }}>{r.title}</span>
-              {r.location && (
-                <span style={{ fontSize: 12.5, color: "var(--muted)" }}>{r.location}</span>
-              )}
-              {r.remote && (
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: "0.05em",
-                    color: "var(--accent)",
-                    background: "var(--accent-bg)",
-                    borderRadius: 4,
-                    padding: "2px 7px",
-                  }}
-                >
-                  REMOTE
-                </span>
-              )}
-            </a>
-          ))}
+        <div style={{display:"grid",gap:16}}>
+          {roles.map(r=><JobCard key={r.url} role={r} />)}
         </div>
       )}
 

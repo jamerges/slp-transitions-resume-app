@@ -40,12 +40,6 @@ export default async function JobsPage() {
   const updated = formatUpdated(GENERATED_AT);
 
 
-  const counts: Record<string, number> = {};
-  for (const r of ROLES) counts[r.path] = (counts[r.path] || 0) + 1;
-  const biggest = PATH_LIST.filter((p) => counts[p.slug]).sort(
-    (a, b) => counts[b.slug] - counts[a.slug]
-  )[0];
-
   return (
     <PageShell wide>
       <JsonLd
@@ -65,11 +59,15 @@ export default async function JobsPage() {
 
       <h1 style={S.h1}>Non-clinical jobs <em>for SLPs</em></h1>
       <p style={{ ...S.p, marginBottom: 8 }}>
-        On {updated}, we found {ROLES.length} listings across {companyCount(ROLES)} companies. Our scan flagged {remote} as remote. Check the original posting for availability and location restrictions.
+        On {updated}, we found {ROLES.length} listings across {companyCount(ROLES)} companies. {remote} are remote.
       </p>
 
-      {/* The nav sends "Jobs & companies" here, so the list is the other half of
-          what this page promises and sits above the postings, not under them. */}
+      <p style={{...S.p,marginBottom:20}}>
+        Pick a job and add your résumé. See which requirements you meet, where you have gaps and three rewritten bullets for free.
+      </p>
+      <OpenRoles roles={ROLES} paths={PATH_LIST} />
+
+      <div style={{ marginTop:32 }}>
       <a
         href="https://slptransitions.com/ed-health-tech-jobs/"
         style={{
@@ -89,21 +87,7 @@ export default async function JobsPage() {
         </div>
         <span style={{ fontSize: 15, fontWeight: 700, color: "var(--accent)", whiteSpace: "nowrap" }}>Email me the list &rarr;</span>
       </a>
-      {/* A plain, quotable statement of what the week's data shows. Nobody else
-          publishes these numbers for this audience, and it gives both readers
-          and answer engines something to take away from a page of links. */}
-      {biggest && (
-        <p style={{ ...S.p, marginBottom: 8 }}>
-          In this scan, {counts[biggest.slug]} of the {ROLES.length} openings are{" "}
-          <a href={`/jobs/${biggest.slug}`} style={{ color: "var(--accent)" }}>
-            {biggest.label}
-          </a>{" "}
-          roles. Use the filters below to narrow the list.
-        </p>
-      )}
-
-      <OpenRoles roles={ROLES} paths={PATH_LIST} />
-
+      </div>
       <div style={{ borderTop: "1px solid var(--border)", marginTop: 34, paddingTop: 22 }}>
         <h2 style={{ ...S.h2, fontSize: 20 }}>What each path pays, and how long it takes</h2>
         <p style={{ ...S.p, marginBottom: 14 }}>

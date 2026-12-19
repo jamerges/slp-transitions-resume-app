@@ -66,6 +66,7 @@ export async function scan(prior: Role[], today: string) {
   const active = new Set<string>(),
     closed = new Set<string>(),
     healthy = new Set<string>();
+  const descriptions = new Map<string, string>();
   const candidates = new Map<string, Posting>();
   const ignored = new Set(excluded.map(identity));
   let failures = 0;
@@ -80,6 +81,7 @@ export async function scan(prior: Role[], today: string) {
       return;
     const k = identity(j.url);
     active.add(k);
+    if (j.text.length >= 300) descriptions.set(k, j.text);
     if (ignored.has(k) || !interesting.test(j.title) || reject.test(j.title))
       return;
     // Reject hard experience gates independently of the model's decision.
@@ -110,13 +112,15 @@ export async function scan(prior: Role[], today: string) {
           "";
         const text = clean(
           [
-            j.descriptionPlain,
-            j.descriptionPlaintext,
-            j.description,
-            j.content,
+            j.descriptionPlain ||
+              j.descriptionPlaintext ||
+              j.description ||
+              j.content,
             j.requirements,
             j.additionalPlain,
-            JSON.stringify(j.lists || []),
+            ...(j.lists || []).map((l: { text?: string; content?: string }) =>
+              [l.text, l.content].join(" "),
+            ),
             j.salaryRange?.text,
             j.workplaceType,
           ]
@@ -261,6 +265,7 @@ export async function scan(prior: Role[], today: string) {
     missing,
     failures,
     healthy: healthy.size,
+    descriptions,
     candidates: [...candidates.values()],
   };
 }

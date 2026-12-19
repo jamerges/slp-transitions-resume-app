@@ -12,6 +12,9 @@ export interface Role {
   url: string;
   remote: boolean;
   path: string;
+  fit?: string;
+  pay?: string;
+  caveat?: string;
 }
 
 interface Snapshot {
