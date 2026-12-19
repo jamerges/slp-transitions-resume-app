@@ -31,7 +31,20 @@ const original = JSON.parse(
   fs.readFileSync(path.join(root, "open-roles.json")),
 );
 const drafts = [];
+const ownerMail = [];
 function load(id) {
+  if (id === "resend")
+    return {
+      Resend: class {
+        emails = {
+          send: async (message, opts) => {
+            ownerMail.push({ message, opts });
+            return { data: { id: "receipt" } };
+          },
+        };
+      },
+    };
+  if (id.startsWith("@/lib/")) return {};
   if (id.endsWith(".json")) return require(path.resolve(root, id));
   if (id === "@upstash/redis")
     return {
@@ -120,5 +133,59 @@ const req = new Request("https://example.org", {
   stamp = "2027-06-08T15:30:00Z";
   assert.equal((await (await jobs(req)).json()).dryRun, true);
   assert.equal(drafts.length, 1);
-  console.log("Cloud jobs rehearsal passed");
+  const { verifyJobs, inspectJobs } = load("./jobs-report");
+  process.env.RESEND_API_KEY = "example";
+  process.env.OPS_ALERT_EMAIL = "owner@example.org";
+  const api = global.fetch;
+  const board = keys.get("jobs:public:v1");
+  const html = board.roles
+    .map((j) => '<a href="' + j.url + '">Apply</a>')
+    .join("");
+  global.fetch = async (url, init) =>
+    url.startsWith("https://app.slptransitions.com/jobs")
+      ? new Response("December 21, 2026 we found 12 listings " + html)
+      : api(url, init);
+  assert.equal(
+    (await verifyJobs(new Request("https://example.org"))).status,
+    401,
+  );
+  assert.equal((await (await verifyJobs(req)).json()).dryRun, true);
+  assert.equal(ownerMail.length, 0);
+  stamp = "2026-12-21T20:15:00Z";
+  board.generated = "2026-12-21";
+  const d = drafts[0];
+  d.filter = [[{ operator: "in_any", args: ["groups", d.groups] }]];
+  delete d.groups;
+  await verifyJobs(req);
+  await verifyJobs(req);
+  assert.equal(ownerMail.length, 1);
+  assert.equal(ownerMail[0].message.to, "owner@example.org");
+  assert.match(ownerMail[0].message.subject, /Draft ready/);
+  assert.match(ownerMail[0].message.html, /campaign=123&amp;step=details/);
+  assert.match(ownerMail[0].opts.idempotencyKey, /2026-12-21/);
+  d.filter[0][0].args[1].pop();
+  assert.ok(
+    (await inspectJobs(board.generated)).issues.some((s) =>
+      s.includes("audience"),
+    ),
+  );
+  drafts.pop();
+  assert.ok(
+    (await inspectJobs(board.generated)).issues.some((s) =>
+      s.includes("MailerLite"),
+    ),
+  );
+  keys.set("jobs:run:" + board.generated, {
+    ...keys.get("jobs:run:2027-06-07"),
+    total: 12,
+  });
+  const empty = await inspectJobs(board.generated);
+  assert.deepEqual(empty.issues, []);
+  assert.ok(empty.results.some((s) => s.includes("No new matches")));
+  keys.delete("jobs:run:" + board.generated);
+  global.fetch = async () => {
+    throw Error("Unavailable");
+  };
+  assert.ok((await inspectJobs(board.generated)).issues.length >= 3);
+  console.log("Cloud jobs and owner verification rehearsal passed");
 })();

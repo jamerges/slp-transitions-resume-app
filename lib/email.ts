@@ -1063,3 +1063,27 @@ export async function sendStoryThanks(input: { to: string; firstName: string }):
     html,
   });
 }
+
+/** Weekly owner report only. No subscriber send or campaign mutation. */
+export async function sendJobsReport(report: import("./jobs-report").Report) {
+  const subject = "SLP Transitions jobs · " + report.date + " · " +
+    (report.issues.length ? "Needs attention" : report.draftId ? "Draft ready" : "No new matches");
+  const board = "https://app.slptransitions.com/jobs";
+  const drafts = "https://dashboard.mailerlite.com/campaigns/status/draft";
+  const url = report.draftId ? drafts + "?campaign=" + report.draftId + "&step=details" : drafts;
+  const label = report.draftId ? "Review the MailerLite draft" : "Open MailerLite drafts";
+  const lines = [...report.issues, ...report.results];
+  const {data,error} = await getResend().emails.send({
+    from: FROM_ADDRESS, to: process.env.OPS_ALERT_EMAIL || "jamoberges@gmail.com",
+    subject,
+    text: [subject, ...lines, label, url, "View the jobs board", board].join("\n\n"),
+    html: `<div style="font:16px/1.5 Arial;color:#193b32;max-width:580px">
+      <h2>Monday jobs check · ${esc(report.date)}</h2>
+      ${report.issues.length ? "<strong>Needs attention</strong>" : ""}
+      ${lines.map(line=>"<p>"+esc(line)+"</p>").join("")}
+      <p><a style="color:#095d47;font-weight:bold" href="${esc(url)}">${label}</a></p>
+      <p><a href="${board}">View the jobs board</a></p></div>`,
+  }, {idempotencyKey:"slp-jobs-verification-"+report.date});
+  if (error || !data?.id) throw Error("Resend did not confirm the weekly jobs report");
+  return data.id;
+}
