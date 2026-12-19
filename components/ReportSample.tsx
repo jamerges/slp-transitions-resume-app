@@ -1,47 +1,35 @@
-// Part of a real quiz-edition Pivot Report, shown beside the offer so the buyer
-// sees what they get instead of reading a list about it: the opening read, the
-// first move, the top path with its entry route, and the first week of the
-// plan. The words come from lib/report-sample.ts untouched (a report generated
-// from a TEST set of answers, and labelled as such). The first excerpt, from
-// 2026-09-28, showed the opening and the first move only.
-import { REPORT_SAMPLE as R } from "@/lib/report-sample";
+import { REPORT_SAMPLE } from "@/lib/report-sample";
+import { track } from "@/lib/analytics";
 
-const label = { fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" as const, color: "var(--accent)" };
-
+// Verbatim excerpts from a test report. Never imply these are the reader's answers.
 export default function ReportSample() {
-  const path = R.topRoles[0];
-  const [week1, ...later] = R.thirtyDayPlan;
+  const week = REPORT_SAMPLE.thirtyDayPlan[0];
   return (
-    <figure id="report-sample" style={{ margin: "0 auto 20px", maxWidth: 470, textAlign: "left", border: "1px solid var(--border)", borderRadius: 18, background: "#fff", padding: "18px 20px", scrollMarginTop: 16 }}>
-      <figcaption style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--muted)", marginBottom: 10 }}>
-        From a sample report · built from a test set of answers
-      </figcaption>
-      <p style={{ fontSize: 14.5, lineHeight: 1.6, fontWeight: 500, margin: "0 0 14px" }}>&ldquo;{R.headline}&rdquo;</p>
-
-      <div style={{ borderLeft: "3px solid var(--accent)", paddingLeft: 12, marginBottom: 14 }}>
-        <div style={label}>Start here this week</div>
-        <div style={{ fontSize: 13.5, lineHeight: 1.6 }}>{path.firstMove}</div>
-      </div>
-
-      <div style={{ border: "1px solid var(--border)", borderRadius: 12, padding: "12px 14px", marginBottom: 14 }}>
-        <div style={{ fontSize: 14.5, fontWeight: 600 }}>1. {path.role}</div>
-        <div style={{ fontSize: 12.5, color: "var(--muted)", margin: "2px 0 8px" }}>{path.salaryRange} · {path.timeline}</div>
-        <div style={{ fontSize: 13.5, lineHeight: 1.6 }}><strong>Entry path:</strong> {path.entryPath}</div>
-      </div>
-
-      <div style={{ marginBottom: 12 }}>
-        <div style={label}>{week1.week} · {week1.theme}</div>
-        {week1.actions.map((a) => (
-          <div key={a} style={{ fontSize: 13.5, lineHeight: 1.6, padding: "4px 0 0 14px", color: "var(--text)" }}>→ {a}</div>
-        ))}
-        <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 8 }}>
-          Then {later.map((w) => `${w.week}: ${w.theme}`).join(" · ")}
+    <details
+      style={{ fontSize: 14, lineHeight: 1.55, margin: "4px 0 8px" }}
+      onToggle={(event) => {
+        if (event.currentTarget.open) {
+          track("report_sample_open");
+          track("select_content", { content_type: "report_sample", placement: "result_top" });
+        }
+      }}
+    >
+      <summary style={{ cursor: "pointer", padding: "11px 0", fontWeight: 600, color: "var(--accent)" }}>
+        See a sample first week and LinkedIn message
+      </summary>
+      <div style={{ padding: "14px 16px", textAlign: "left", border: "1px solid var(--border)", borderRadius: 12, background: "#fff" }}>
+        <div style={{ color: "var(--muted)", fontSize: 13, marginBottom: 10 }}>
+          Example from a test quiz for an SLP who helped colleagues learn a new documentation system and wants to work in implementation.
         </div>
+        <strong>{week.week} · {week.theme}</strong>
+        <ol style={{ margin: "6px 0 14px", paddingLeft: 20 }}>
+          {week.actions.map(action => <li key={action} style={{ marginBottom: 6 }}>{action}</li>)}
+        </ol>
+        <strong>Reaching out to an SLP who made the switch</strong>
+        <blockquote style={{ borderLeft: "3px solid var(--accent)", paddingLeft: 12, margin: "8px 0 0", fontSize: "inherit" }}>
+          {REPORT_SAMPLE.outreach.messages[0].template}
+        </blockquote>
       </div>
-
-      <div style={{ fontSize: 12.5, color: "var(--muted)", borderTop: "1px solid var(--border)", paddingTop: 10 }}>
-        Yours is written from your own answers, with two more paths, the other three weeks and three messages to send.
-      </div>
-    </figure>
+    </details>
   );
 }

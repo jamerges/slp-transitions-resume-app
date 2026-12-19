@@ -230,6 +230,19 @@ export default function CareerQuiz({
     });
   }, [result?.top.slug]);
 
+  const reportButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const button = reportButton.current;
+    if (!button || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.5) return;
+      track("report_offer_seen");
+      observer.disconnect();
+    }, { threshold: 0.5 });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [result?.top.slug, offer]);
+
   const q = QUESTIONS[idx];
   const selected = answers[q?.id] || [];
 
@@ -367,6 +380,13 @@ export default function CareerQuiz({
 
   if (result) {
     const { top, runnerUp } = result;
+    const time = encodeQuizAnswers(answers).time?.[0];
+    const planHeading = [
+      "Short on time? Start with one small step.",
+      "What could you do with two hours a week?",
+      "How would you spend a few hours each week?",
+      "What could you get done in the next 30 days?",
+    ][time] ?? "What would your first 30 days look like?";
     const opener = stageKey ? STAGES[stageKey].opener : null;
     return (
       <div style={S.wrap}>
@@ -416,8 +436,15 @@ export default function CareerQuiz({
               get nothing here; stage 3 joined the report on 2026-11-11 (see
               offerForStage for the numbers). */}
           {offer === "report" && (
-            <>
+            <section style={{ maxWidth: 480, margin: "18px auto 0", padding: "18px 16px", background: "var(--accent-bg-subtle)", borderRadius: 16 }}>
+              <h2 style={{ ...S.h2, margin: "0 0 8px", fontSize: 23 }}>{planHeading}</h2>
+              <p style={{ ...S.p, margin: 0, fontSize: 15 }}>
+                Your Pivot Report gives you a weekly plan to explore <strong>{top.label}</strong>{time != null ? " at a pace that fits your schedule" : ""}.
+                Compare three paths, see which job title to search for first in each, and get three LinkedIn messages you can adapt and send.
+              </p>
+              <ReportSample />
               <button
+                ref={reportButton}
                 onClick={() => {
                   track("begin_checkout", {
                     currency: "USD",
@@ -429,24 +456,15 @@ export default function CareerQuiz({
                   buyReport(top);
                 }}
                 disabled={buying}
-                style={{ ...S.btn, marginTop: 16, padding: "13px 24px", minHeight: 46, fontSize: 15, opacity: buying ? 0.7 : 1 }}
+                style={{ ...S.btn, width: "100%", padding: "13px 12px", minHeight: 46, fontSize: 15, opacity: buying ? 0.7 : 1 }}
               >
-                {buying ? "Opening checkout…" : `Get my Pivot Report · $${REPORT_PRICE} →`}
+                {buying ? "Opening checkout…" : `Get my 30-day plan · $${REPORT_PRICE} →`}
               </button>
-              <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 8 }}>
-                Your three paths, the first job title in each and a 30-day plan, built from the answers you just gave. It opens the moment you pay. 30-day refund, no questions.
+              <div style={{ fontSize: 13, lineHeight: 1.5, color: "var(--muted)", marginTop: 9 }}>
+                Pay once · No résumé needed · 30-day refund
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  track("select_content", { content_type: "report_sample", placement: "result_top", stage: stageKey || "none" });
-                  document.getElementById("report-sample")?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-                style={{ background: "none", border: "none", padding: "10px 6px 0", fontFamily: "inherit", fontSize: 13.5, fontWeight: 600, color: "var(--accent)", textDecoration: "underline", cursor: "pointer" }}
-              >
-                See part of a sample report ↓
-              </button>
-            </>
+              {buyError && <p role="alert" style={{ color: "var(--warn)", fontSize: 14 }}>{buyError}</p>}
+            </section>
           )}
           {offer === "suite" && (
             <>
@@ -518,39 +536,16 @@ export default function CareerQuiz({
         {offer === "report" && (
           <Card style={{ border: "1.5px solid var(--accent)", background: "linear-gradient(135deg, var(--accent-bg-subtle) 0%, #fff 100%)" }}>
             <div style={{ textAlign: "center" }}>
-              <h3 style={{ ...S.h2, fontSize: 22, marginBottom: 8 }}>This is the general version.</h3>
-              <p style={{ ...S.p, maxWidth: 470, margin: "0 auto 18px" }}>
-                Everything above is what we&rsquo;d tell any SLP who landed on this path. Your{" "}
-                <strong>Pivot Report</strong>{" "}is written from your quiz answers: what you&rsquo;ve done,
-                how much time and money you can spare, and where you are right now. It opens the
-                moment you pay. Add your résumé afterwards and we rebuild it around your experience, free.
+              <h3 style={{ ...S.h2, fontSize: 22, marginBottom: 8 }}>Which job should you try first?</h3>
+              <p style={{ ...S.p, maxWidth: 470, margin: "0 auto 16px" }}>
+                Compare <strong>{top.label}</strong>{runnerUp ? <> with {runnerUp.label} and one other path</> : " with two other paths"}.
+                See which skills you can already show an employer, what you’d need to learn and how long each move could take.
+              </p>
+              <p style={{ ...S.p, maxWidth: 470, margin: "0 auto 16px" }}>
+                Your four-week plan includes a message to someone in the role, a note to a former colleague and a follow-up to ask for a referral.
+                You can add your résumé after checkout for one free update.
               </p>
             </div>
-
-            <div style={{ maxWidth: 470, margin: "0 auto 20px", textAlign: "left" }}>
-              {/* Ordered act-then-know, deliberately. Readers reaching this screen
-                  are overwhelmingly stuck rather than short of options — the most
-                  answered post in the largest SLP-transition group is someone
-                  writing "I'm just stuck. I'm frozen." Leading with "your 3
-                  best-fit roles" hands more options to someone already drowning in
-                  them; leading with stage and a dated plan answers the question
-                  they actually have, which is what to do on Monday. */}
-              {[
-                "The stage you're actually in, and what to do first because of it",
-                "A week-by-week 30-day plan sized for someone working full-time",
-                "3 LinkedIn messages to people who already made the move, written for you",
-                "Your 3 best-fit paths, with the first job title to apply for in each",
-                "What the work you've already done proves to an employer",
-                "Honest timelines and tradeoffs for your situation",
-              ].map((line) => (
-                <div key={line} style={{ display: "flex", gap: 9, alignItems: "flex-start", marginBottom: 9, fontSize: 14, lineHeight: 1.6 }}>
-                  <span style={{ color: "var(--accent)", fontWeight: 700, flexShrink: 0 }}>✓</span>
-                  <span>{line}</span>
-                </div>
-              ))}
-            </div>
-
-            <ReportSample />
 
             {buyError && (
               <div style={{ fontSize: 13, color: "var(--warn)", textAlign: "center", marginBottom: 10 }}>
@@ -583,6 +578,7 @@ export default function CareerQuiz({
                 disabled={buying}
                 onClick={() => {
                   track("begin_checkout", {
+                    placement: "result_offer",
                     currency: "USD",
                     value: REPORT_PRICE,
                     items: [{
@@ -597,12 +593,12 @@ export default function CareerQuiz({
                   buyReport(top);
                 }}
               >
-                {buying ? "Opening checkout…" : `Get my Pivot Report · $${REPORT_PRICE} →`}
+                {buying ? "Opening checkout…" : `Get my 30-day plan · $${REPORT_PRICE} →`}
               </button>
               <p style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 10, lineHeight: 1.6 }}>
                 One-time payment, no subscription ever. 30-day refund if it doesn&rsquo;t help.
                 <br />
-                No job posting or résumé needed. Your report opens the moment you pay.
+                No job posting or résumé needed. Your report starts generating after payment.
               </p>
             </div>
 
@@ -639,7 +635,7 @@ export default function CareerQuiz({
             </div>
             <div style={{ textAlign: "center" }}>
               <button
-                style={{ ...S.btn, padding: "15px 44px", fontSize: 17 }}
+                style={{ ...S.btn, padding: "15px 20px", fontSize: 17 }}
                 onClick={() => {
                   track("select_item", {
                     item_list_id: "quiz_result",
