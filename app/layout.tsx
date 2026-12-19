@@ -31,12 +31,21 @@ export default function RootLayout({
               src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
               strategy="afterInteractive"
             />
-            <Script id="ga-init" strategy="afterInteractive">
+            <Script id="ga-init" strategy="beforeInteractive">
               {`
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${GA_ID}');
+                var attribution = new URLSearchParams();
+                new URLSearchParams(location.search).forEach(function(value, key) {
+                  if (/^utm_(source|medium|campaign|content|term|id)$/.test(key) && /^[a-z0-9_. -]{1,100}$/i.test(value)) attribution.set(key, value);
+                  if (key === 'placement' && value === 'careers_intro') attribution.set(key, value);
+                });
+                gtag('config', '${GA_ID}', {
+                  page_location: location.origin + location.pathname +
+                    (attribution.toString() ? '?' + attribution.toString() : ''),
+                  page_referrer: document.referrer.split(/[?#]/)[0]
+                });
               `}
             </Script>
           </>

@@ -91,7 +91,7 @@ export async function POST(req: Request) {
       mode: "payment",
       line_items: [{ price: REPORT_PRICE_ID, quantity: 1 }],
       ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? { customer_email: email } : {}),
-      success_url: `${origin}/report?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${origin}/report?session_id={CHECKOUT_SESSION_ID}&paid_return=1`,
       // Back out of Stripe to the result, not the Suite: /quiz restores it.
       cancel_url: fromQuiz ? `${origin}/quiz?canceled=1` : `${origin}/?canceled=1`,
       metadata,

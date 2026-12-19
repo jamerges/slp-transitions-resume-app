@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       mode: "payment",
       line_items: [{ price: PRICE_ID, quantity: 1 }],
       customer_email: inputs.email,
-      success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}&paid_return=1`,
       cancel_url: `${origin}/?canceled=1`,
       metadata,
       payment_intent_data: { metadata },

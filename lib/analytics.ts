@@ -22,11 +22,13 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-PNHZM7J56D";
 
 /** Fire-and-forget. Silent when GA is blocked, absent, or server-side, because
  *  an analytics failure must never break a checkout. */
-export function track(event: string, params: Record<string, unknown> = {}): void {
+export function track(event: string, params: Record<string, unknown> = {}): boolean {
   try {
-    if (typeof window === "undefined" || typeof window.gtag !== "function") return;
-    window.gtag("event", event, params);
+    if (typeof window === "undefined" || typeof window.gtag !== "function") return false;
+    const intro = new URLSearchParams(window.location.search).get("placement") === "careers_intro";
+    window.gtag("event", event, intro ? { ...params, quiz_entry: "careers_intro" } : params);
+    return true;
   } catch {
-    /* analytics is not worth an exception */
+    return false;
   }
 }

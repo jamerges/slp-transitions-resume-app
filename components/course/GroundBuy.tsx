@@ -85,6 +85,7 @@ export default function GroundBuy({ stage, path, canceled, badLink, alreadyHas, 
       const r = await fetch("/api/ground-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, stage, path }) });
       const d = await r.json();
       if (!r.ok || !d.url) throw new Error(d.error || "Checkout failed");
+      track("checkout_redirect", { product: "ground" });
       window.location.href = d.url;
     } catch (e: any) { setErr(e?.message || "Couldn't open checkout. Please try again."); setBusy(false); }
   };

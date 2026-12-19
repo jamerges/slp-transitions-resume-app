@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     const session = await getStripe().checkout.sessions.create({
       mode: "payment",
       line_items: [{ price: process.env.STRIPE_GROUND_PRICE_ID!, quantity: 1 }],
-      success_url: `${origin}/course/welcome?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${origin}/course/welcome?session_id={CHECKOUT_SESSION_ID}&paid_return=1`,
       cancel_url: `${origin}/course/ground?canceled=1`,
       metadata,
       payment_intent_data: { metadata },

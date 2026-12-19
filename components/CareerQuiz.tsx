@@ -1,7 +1,7 @@
 "use client";
 
 import ReportSample from "@/components/ReportSample";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "./course/ui";
 import { priceOf, wasNote } from "@/lib/pricing";
 import { S, Card, ProgressBar, focusB, blurB } from "./ui";
@@ -82,6 +82,9 @@ export default function CareerQuiz({
   // the quiz at question 1 and Stripe's own back arrow went to the Suite. The
   // result now lives in sessionStorage (this tab only) and the report checkout
   // cancels to /quiz?canceled=1, which reopens it.
+  const restored = useRef(false);
+  const started = useRef(false);
+  const reached = useRef(new Set<number>());
   const [canceled, setCanceled] = useState(false);
   useEffect(() => {
     try {
@@ -104,6 +107,7 @@ export default function CareerQuiz({
       setAnswers((a) => ({ ...a, ...savedAnswers, stage: Array.isArray(saved.stage) ? saved.stage : [] }));
       setEmail(typeof saved.email === "string" ? saved.email : "");
       setName(typeof saved.name === "string" ? saved.name : "");
+      restored.current = true;
       setResult({ top, runnerUp: (saved.runnerUp && PATHS[saved.runnerUp]) || null });
     } catch { /* storage blocked: the quiz still works, it just can't come back */ }
   }, []);
@@ -193,6 +197,7 @@ export default function CareerQuiz({
       });
       const data = await resp.json();
       if (!resp.ok || !data.url) throw new Error(data.error || "Checkout failed");
+      track("checkout_redirect", { product: "pivot_report" });
       go(data.url);
     } catch (e: any) {
       setBuyError(e?.message || "Couldn't open checkout. Please try again.");
@@ -200,23 +205,28 @@ export default function CareerQuiz({
     }
   };
 
-  // Denominator for "of everyone who SEES the offer, how many start checkout?".
-  // In an effect rather than in render, so it is a side effect in the right
-  // place and does not double-fire on re-render.
+  // Wait for restoration above before counting the first question.
+  const startQuiz = () => {
+    if (started.current) return;
+    started.current = true;
+    track("quiz_start");
+  };
+  useEffect(() => {
+    if (result || pending || restored.current || reached.current.has(idx)) return;
+    if (firstDone.length && idx === 1) startQuiz();
+    reached.current.add(idx);
+    track("quiz_question_" + (idx + 1));
+  }, [idx, result, pending]);
+
   useEffect(() => {
     if (!result) return;
+    track(pending ? "quiz_result_new" : "quiz_result_reopened", { offer });
+    const item = offer === "suite" ? ["career_pivot_suite", "Career Pivot Suite", priceOf("suite")] :
+      offer === "map" ? ["course_free", "Module 0 (free)", 0] : ["pivot_report", "Pivot Report", REPORT_PRICE];
     track("view_item", {
-      currency: "USD",
-      value: REPORT_PRICE,
-      items: [{
-        item_id: "pivot_report",
-        item_name: "Pivot Report",
-        item_category: result.top.slug,
-        price: REPORT_PRICE,
-        quantity: 1,
-      }],
-      stage: stageKey || "none",
-      offer,
+      currency: "USD", value: item[2],
+      items: [{ item_id: item[0], item_name: item[1], item_category: result.top.slug, price: item[2], quantity: 1 }],
+      stage: stageKey || "none", offer,
     });
   }, [result?.top.slug]);
 
@@ -226,10 +236,13 @@ export default function CareerQuiz({
   const finish = (final: QuizAnswers) => {
     const match = scoreQuiz(final);
     setPending(match);
+    track("quiz_preview");
+    track("quiz_email_prompt");
     track("select_content", { content_type: "quiz_match_preview", item_id: match.top.slug });
   };
 
   const choose = (label: string) => {
+    startQuiz();
     if (q.multi) {
       setAnswers((p) => {
         const cur = p[q.id] || [];
@@ -244,6 +257,7 @@ export default function CareerQuiz({
   };
 
   const advance = () => {
+    startQuiz();
     if (idx < QUESTIONS.length - 1) setIdx(idx + 1);
     else finish(answers);
   };
@@ -251,10 +265,12 @@ export default function CareerQuiz({
   const revealResult = async () => {
     if (!pending || sending) return;
     if (!validEmail(email)) {
+      track("quiz_email_invalid");
       setGateError("Add the email address you want your result sent to.");
       return;
     }
     setGateError("");
+    track("quiz_email_submit");
     setSending(true);
     try {
       const resp = await fetch("/api/quiz-result", {
@@ -272,8 +288,11 @@ export default function CareerQuiz({
         }),
       });
       const data = await resp.json().catch(() => ({}));
+      track(resp.ok && data.ok ? "quiz_email_accepted" : "quiz_email_error");
+      if (data.emailed) track("quiz_email_sent");
       setEmailed(!!data.emailed);
     } catch {
+      track("quiz_email_error");
       // Never hold the result hostage to a delivery problem.
     } finally {
       setSending(false);
@@ -734,6 +753,7 @@ export default function CareerQuiz({
             style={{ ...S.btnOut, fontSize: 13 }}
             onClick={() => {
               try { sessionStorage.removeItem(SAVE_KEY); } catch { /* ignore */ }
+              restored.current = false; started.current = false; reached.current.clear();
               setResult(null); setPending(null); setCanceled(false); setIdx(0); setAnswers({});
             }}
           >

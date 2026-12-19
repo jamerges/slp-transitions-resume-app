@@ -508,6 +508,7 @@ export default function SLPCareerSuite() {
         throw new Error(errBody.error || `API ${resp.status}`);
       }
       const parsed = await resp.json();
+      track("suite_preview_ready");
       setPreview(parsed);
       setPreviewNote(parsed.emailed ? "emailed" : null);
       setStep(STEPS.PREVIEW);
@@ -519,6 +520,7 @@ export default function SLPCareerSuite() {
   };
 
   const handleReportClick = async () => {
+    track("begin_checkout", { currency: "USD", value: priceOf("report"), items: [{ item_id: "pivot_report", item_name: "Pivot Report" }] });
     setError(null);
     setStep(STEPS.REDIRECTING);
     try {
@@ -535,6 +537,7 @@ export default function SLPCareerSuite() {
         throw new Error(data.error || `Checkout API ${resp.status}`);
       }
       saveDraft(reportIntent ? STEPS.REPORT_INTAKE : STEPS.EXPLORE_RESULTS);
+      track("checkout_redirect", { product: "pivot_report" });
       window.location.href = data.url;
     } catch (err: any) {
       console.error(err);
@@ -567,6 +570,7 @@ export default function SLPCareerSuite() {
         throw new Error(data.error || `Checkout API ${resp.status}`);
       }
       saveDraft(STEPS.PREVIEW);
+      track("checkout_redirect", { product: "career_pivot_suite" });
       window.location.href = data.url;
     } catch (err: any) {
       console.error(err);
