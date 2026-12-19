@@ -1087,3 +1087,25 @@ export async function sendJobsReport(report: import("./jobs-report").Report) {
   if (error || !data?.id) throw Error("Resend did not confirm the weekly jobs report");
   return data.id;
 }
+
+export async function sendLaunchComparison(report:ReturnType<typeof import("./launch-comparison").comparison>|null,key:string){
+ const subject="SLP Transitions · Two-week conversion and revenue comparison";
+ const windows="Before covers Dec 5–19, 2026. After covers Dec 19, 2026–Jan 2, 2027. Both start and end at noon Pacific, excluding the ending instant.";
+ const notes=[
+   "Quiz rates count unique quiz emails from the first seven days of each period and same-email purchases within the next seven days. Different addresses and repeat quizzes can affect matching.",
+   "Checkout rates count live, positive-value Stripe sessions that paid by the end of their period. Sales use payment dates and actual USD amounts after discounts. Refunds are as of the check. A dash means no denominator. Changes in rates are in percentage points (pp).",
+   "Several changes launched together. The baseline includes the morning rollout on Dec 19. Holiday traffic and the shorter refund window for newer orders may affect results. This comparison cannot isolate the previews or attribute sales to individual clicks. GA4 visits and sample opens aren’t included."
+ ];
+ const header=["Metric","Before","After","Change"];
+ const table=report?[header,...report.rows]:[];
+ const fallback="I couldn’t verify the full comparison after retrying. Check Stripe sales and the quiz completion log before drawing conclusions.";
+ const lines=report?[report.summary,windows,...table.map(r=>r.join(" | ")),report.caution,...notes]:[fallback];
+ const html=report?`<div style="font:15px/1.55 Arial;color:#193b32;max-width:660px"><h2>Two weeks after the SLP Transitions updates</h2>
+ <p><strong>${esc(report.summary)}</strong></p><p>${esc(windows)}</p>
+ <table style="font:14px/1.4 Arial;width:100%;border-collapse:collapse">
+ ${table.map((row,i)=>'<tr style="background:'+(i===0?'#dcebe1':i%2?'#f4f7f4':'white')+'">'+row.map((v,c)=>'<td style="padding:8px 4px;text-align:'+(c?'right':'left')+'">'+esc(v)+'</td>').join('')+'</tr>').join('')}</table>
+ <p><strong>${esc(report.caution)}</strong></p>${notes.map(n=>'<p style="font-size:13px">'+esc(n)+'</p>').join('')}</div>`:esc(fallback);
+ const {data,error}=await getResend().emails.send({from:FROM_ADDRESS,to:process.env.OPS_ALERT_EMAIL||"jamoberges@gmail.com",subject:report?subject:subject+" · data unavailable",text:lines.join("\n"),html},{idempotencyKey:key});
+ if(error||!data?.id)throw Error("Comparison email was not accepted");
+ return data.id;
+}
