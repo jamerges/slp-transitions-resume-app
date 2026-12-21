@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-19",
-  "scanned": 1050,
+  "generated": "2026-12-21",
+  "scanned": 1031,
   "paths": [
     {
       "slug": "customer-success",
@@ -170,6 +170,17 @@
       "fit": "An in-service you led for an AAC team could be a strong example of a product demonstration.",
       "caveat": "You must live in the territory and meet sales goals. The employer lists proof of COVID-19 vaccination as a requirement.",
       "pay": "$70,000 a year plus commission and incentives"
+    },
+    {
+      "company": "Intermountain Health",
+      "title": "Project Manager",
+      "location": "Salt Lake City, UT",
+      "url": "https://imh.wd108.myworkdayjobs.com/en-US/IntermountainCareers/job/Key-Bank-Tower/Project-Manager_R193028",
+      "remote": false,
+      "path": "project-management",
+      "fit": "If you coordinated several clinic or school initiatives at once, show how you managed timelines, risks and handoffs.",
+      "pay": "$41.84–$65.90 an hour",
+      "caveat": "Requires experience managing multiple projects at once. Two or more years of project management and certification are preferred. Posting closes December 24."
     }
   ]
 }
