@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Redis } from "@upstash/redis";
-import { ROLES, GENERATED, type Role } from "./open-roles";
+import { ROLES, GENERATED, PREFER_ON_SAME_DATE, type Role } from "./open-roles";
 
 export const postingId = (url: string) =>
   createHash("sha256").update(url).digest("hex").slice(0, 24);
@@ -25,7 +25,9 @@ export async function currentBoard(strict = false) {
     console.error("Jobs storage unavailable, using bundled listings");
   }
   const board =
-    data && data.generated >= GENERATED
+    data &&
+    (data.generated > GENERATED ||
+      (data.generated === GENERATED && (strict || !PREFER_ON_SAME_DATE)))
       ? data
       : { generated: GENERATED, roles: ROLES };
   return {

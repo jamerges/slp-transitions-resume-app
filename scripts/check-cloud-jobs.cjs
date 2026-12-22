@@ -59,6 +59,7 @@ function load(id) {
     return {
       ROLES: original.roles,
       GENERATED: original.generated,
+      PREFER_ON_SAME_DATE: original.preferOnSameDate,
       PATH_LIST: original.paths,
     };
   if (id === "./jobs-review") return { review: async () => [job] };
@@ -118,7 +119,13 @@ const req = new Request("https://example.org", {
   assert.equal((await jobs(new Request("https://example.org"))).status, 401);
   await Promise.all([jobs(req), jobs(req)]);
   assert.equal(drafts.length, 1);
-  assert.equal(keys.get("jobs:public:v1").roles.length, 12);
+  assert.equal(keys.get("jobs:public:v1").roles.length, original.roles.length);
+  const { currentBoard } = load("./jobs-store");
+  assert.deepEqual(
+    (await currentBoard()).roles.map(({ url }) => url),
+    (original.preferOnSameDate ? original : keys.get("jobs:public:v1")).roles.map(({ url }) => url),
+  );
+  assert.ok((await currentBoard(true)).roles.some(({ url }) => url === job.url));
   assert.equal(
     keys.get(load("./jobs-store").postingKey(job.url)).text,
     "Test employer description",
@@ -155,7 +162,7 @@ const req = new Request("https://example.org", {
     .join("");
   global.fetch = async (url, init) =>
     url.startsWith("https://app.slptransitions.com/jobs")
-      ? new Response("December 21, 2026 we found 12 listings " + html)
+      ? new Response("December 21, 2026 we found " + board.roles.length + " listings " + html)
       : api(url, init);
   assert.equal(
     (await verifyJobs(new Request("https://example.org"))).status,
@@ -189,7 +196,7 @@ const req = new Request("https://example.org", {
   );
   keys.set("jobs:run:" + board.generated, {
     ...keys.get("jobs:run:2027-06-07"),
-    total: 12,
+    total: board.roles.length,
   });
   const empty = await inspectJobs(board.generated);
   assert.deepEqual(empty.issues, []);

@@ -19,6 +19,7 @@ export interface Role {
 
 interface Snapshot {
   generated: string;
+  preferOnSameDate?: boolean;
   scanned: number;
   paths: { slug: string; label: string }[];
   roles: Role[];
@@ -33,6 +34,7 @@ export const ROLES: Role[] = snap.roles.map(role =>
 );
 export const PATH_LIST = snap.paths.map(p => p.slug === "sales-bd" ? { ...p, label: "Sales / Account Management" } : p);
 export const GENERATED = snap.generated;
+export const PREFER_ON_SAME_DATE = snap.preferOnSameDate === true;
 export const SCANNED = snap.scanned;
 
 export const SITE =
